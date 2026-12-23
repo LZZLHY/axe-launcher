@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "target": "aarch64-linux-ohos",
+  "recipe": "scripts/build-sdl2-gamepads.py",
+  "sources": "prebuilt/mod-natives/sdl2/sources.json",
+  "sdl3Provider": "libamcl_sdl_controller.so",
+  "artifacts": {
+    "libSDL2.so": {
+      "sha256": "e9c822062d7a742a71cdb162727331a9f56109d95dabd740e7b4998c2fa9f457",
+      "size": 412552,
+      "hapSha256": "983a78f625c124e241c9e13a567a3de138ccc14d7800e65e5c49327f454f7a7d",
+      "hapSize": 412376
+    },
+    "libsdl2gdx.so": {
+      "sha256": "87889d2ca3c6b26b80a393759500c801f6801f234c7e4e4c3506e7c93e944a77",
+      "size": 19032,
+      "hapSha256": "a826d9b91e112fe0659e427e8858e144a2e0373e7496229927177f8b6a74771f",
+      "hapSize": 18856
+    },
+    "libjamepad.so": {
+      "sha256": "1293eb2fab23ec16e00ed6804566a925af481afffab318b982081973570c9912",
+      "size": 9104,
+      "hapSha256": "af2e8d66d6d92418846d6c04ad92b60fc7dfe57b9a94bfa44d739fa228986408",
+      "hapSize": 8928
+    }
+  },
+  "recipeInputs": {
+    "scripts/build-sdl2-gamepads.py": "b468e6aa23f8caf8446823d092ec841e5f0e88fe34b906568480f16a5795f1a1",
+    "prebuilt/mod-natives/sdl2/sources.json": "e33add55d2d6f9d65163bdf20892eddde6de743d2672a0efb5ef813c47d33fae",
+    "prebuilt/mod-natives/sdl2/GenerateBindings.java": "f77bccd72d3fc961bd14d1aee461944a20563d026e1dc3379df04154ef52b45c",
+    "prebuilt/mod-natives/sdl2/controller-thread.h": "0bf4df8a84ea83b480c295cdfb5e52456fdff3d04e80dedb3f198de7f9d1684e",
+    "prebuilt/mod-natives/sdl2/joystick-cache.h": "111ce86f90f765fe8da4fca7e1d81ee528348b0b1ee3a0d59724f22e6df78570",
+    "scripts/lib/sdl_candidate.py": "bd2eb38b89a175da8042ea156f4f64d0296fa9d2be04dff7380cc4b9374f218d"
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "generatedAt": "2026-12-23T05:43:00Z",
+  "categories": [
+    "highlight",
+    "added",
+    "improved",
+    "refactored",
+    "fixed",
+    "notice"
+  ],
+  "latest": {
+    "versionName": "0.1.0-pre1",
+    "versionCode": 1,
+    "tag": "v0.1.0-pre1",
+    "date": "2026-12-23"
+  },
+  "releases": [
+    {
+      "versionName": "0.1.0-pre1",
+      "versionCode": 1,
+      "tag": "v0.1.0-pre1",
+      "date": "2026-12-23",
+      "prerelease": true,
+      "url": "https://github.com/LZZLHY/xingdu-launcher",
+      "title": "星渡 · 源码预览",
+      "titleEn": "Xingdu source preview",
+      "zh": {
+        "entries": [
+          {
+            "type": "notice",
+            "text": "星渡的首个源码版本。微软登录与每次游戏启动前的在线资格检查已接入，尚未取得 Minecraft 服务访问许可。",
+            "markdown": "星渡的首个源码版本。微软登录与每次游戏启动前的在线资格检查已接入，尚未取得 Minecraft 服务访问许可。"
+          }
+        ]
+      },
+      "en": {
+        "entries": [
+          {
+            "type": "notice",
+            "text": "First Xingdu source preview. Each launch requires Microsoft authentication and online Java Edition ownership verification. Minecraft Services access has not been approved.",
+            "markdown": "First Xingdu source preview. Each launch requires Microsoft authentication and online Java Edition ownership verification. Minecraft Services access has not been approved."
+          }
+        ]
+      }
+    }
+  ]
+}

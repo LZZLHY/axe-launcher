@@ -1,0 +1,31 @@
+name: Xingdu source and account checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          submodules: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Check product, routing, licenses and dependency pins
+        run: node tools/verify.mjs
+      - name: Test sign-in, entitlement checks and game-session handling
+        run: |
+          npm install --no-save --ignore-scripts --no-audit --no-fund --prefix "$RUNNER_TEMP/xd-host" typescript@5.9.3
+          AMCL_ETS_TYPESCRIPT="$RUNNER_TEMP/xd-host/node_modules/typescript" node tools/test.mjs
+      - name: Record scope
+        run: echo 'Host checks only. No player credentials, cloud approval, installation or game runtime were tested.' >> "$GITHUB_STEP_SUMMARY"

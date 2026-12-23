@@ -1,0 +1,21 @@
+# 本机环境、构建和账号资料
+**/.idea/
+**/.hvigor/
+**/.cxx/
+**/.secrets/
+**/node_modules/
+**/oh_modules/
+**/local.properties
+**/build-dependencies.local.json
+**/build/
+**/__pycache__/
+*.hap
+*.app
+*.p12
+*.pfx
+*.p7b
+*.key
+*.jks
+*.csr
+*.keystore
+MyApplication/entry/src/main/resources/rawfile/product-profile.json

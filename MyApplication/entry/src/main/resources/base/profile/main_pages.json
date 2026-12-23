@@ -1,0 +1,16 @@
+{
+  "src": [
+    "pages/Index",
+    "pages/McGamePage",
+    "pages/LayoutListPage",
+    "pages/LayoutEditorPage",
+    "pages/VersionSettingsPage",
+    "pages/DownloadHistoryPage",
+    "pages/MessageCenterPage",
+    "pages/ActivityLogPage",
+    "pages/AboutPage",
+    "pages/ChangelogPage",
+    "pages/LocalPolicyPage",
+    "pages/DocWebPage"
+  ]
+}

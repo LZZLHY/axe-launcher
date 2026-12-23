@@ -1,0 +1,777 @@
+import { DiagnosticPolicy } from 'commons';
+/**
+ * McDownloader.ets — MC 游戏文件下载器（Stage 3b — 委托 C++ NAPI 引擎）
+ *
+ * 历史演变：
+ *   v1（P9）：完全 ArkTS 实现，http.createHttp + PCL2 风格滑动并发
+ *   v2（v3 Stage 3b）：核心下载委托给 DownloadManager + libcurl NAPI 引擎
+ *   v3（2026-05-06，Phase 2.3+3.5）：元数据也走 NAPI（fetchText）+ TTL 磁盘缓存
+ *
+ * 当前职责（瘦身版）：
+ *   1. 编排：从 version.json 构造 DownloadTaskSpec（URL 映射 / sha1 / size）
+ *   2. 过滤：libraries rules 判定（OHOS 伪装 Linux）
+ *   3. 元数据下载：version_manifest / version.json / asset index 走 DownloadManager.fetchText
+ *      （Phase 3.5），并接入 MetadataCacheStore（Phase 2.3）按 TTL 缓存
+ *   4. 进度适配：把 DownloadTaskView 的 byte 级进度映射成 ProgressCallback 事件
+ *
+ * 已删除（功能迁移到 NAPI 引擎）：
+ *   - httpDownloadStreamWithProgress / httpDownloadSmall
+ *   - downloadOneFile（多源重试）
+ *   - slidingDownload（PCL 滑动并发调度）
+ *   - updateSpeed / resetSpeed / 自建速度统计
+ *   - withTimeout / isHttp4xxError
+ *   - 元数据 http.createHttp 路径（改走 fetchText，2026-05-06）
+ */
+
+import { fileIo as fs } from '@kit.CoreFileKit';
+import { hilog } from '@kit.PerformanceAnalysisKit';
+import { AssetIndexPlan, readAssetPlan } from './AssetIndexPlan';
+import { MOJANG_RESOURCES, MOJANG_LIBRARIES } from 'commons';
+import { CancelledError } from 'commons';
+import {
+  DownloadManager, DownloadTaskSpec, DownloadFileSpec, DownloadTaskView,
+  FetchTextRichResult,
+} from './DownloadManager';
+import { getMetadataCacheStore } from '../version/MetadataCacheStore';
+import { McManifestVersion, loadMcVersionManifest } from '../version/McVersionManifest';
+import { buildConditionalRequest } from '../version/MetadataCache';
+import { basename, formatSpeed } from 'commons';
+import { shouldUseBmclapiFirst, officialGameFile, selectMcSourceUrls, canRelayPublicMcMetadata,
+  fetchPublicMcMetadata, isOfficialMcSourceOnly, useOrderedMcDownload } from './SourceProber';
+import { buildMavenArtifactUrls, buildMavenUrls, isKnownMavenRepositoryRoot } from '../modloader/MavenSpecBuilder';
+import {
+  mavenToRelativePath, safeBaseName, safeRelPath, isSafeHttpUrl, isValidSha1, isValidJarFile,
+} from '../modloader/MavenUtils';
+import { VersionFileVerifier } from '../version/VersionFileVerifier';
+import { VersionParser } from '../version/VersionParser';
+import { newVersionInstallOwner } from '../version/VersionInstallLease';
+import { ActivityLogger } from 'commons';
+import { LogTags } from 'commons';
+import { LOG_DOMAIN_DOWNLOAD } from 'commons';
+
+const TAG = LogTags.UTIL_DOWNLOADER;
+
+// ============ 元数据请求超时（秒，Phase 3.5 起走 fetchText NAPI） ============
+const META_TIMEOUT_SECONDS = 30;
+
+// ============ 元数据缓存 TTL（毫秒，Phase 2.3） ============
+/** version_manifest_v2.json — latest 列表，约每周更新（新 MC 发布时）。6 小时 TTL 保守。 */
+const MANIFEST_CACHE_MS = 6 * 60 * 60 * 1000;
+/** 按 sha1 寻址的 URL（version.json / assetIndex）永远不变 → 永不过期。 */
+const IMMUTABLE_CACHE_MS = -1;
+
+function requireSafeSegment(value: string, field: string): string {
+  let safe = safeBaseName(value);
+  if (safe.length === 0) throw new Error(field + ' 包含不安全路径段');
+  return safe;
+}
+
+function requireSafeRelativePath(value: string, field: string): string {
+  let safe = safeRelPath(value);
+  if (safe.length === 0) throw new Error(field + ' 包含不安全相对路径');
+  return safe;
+}
+
+function requireSha1(value: string, field: string): string {
+  if (!isValidSha1(value)) throw new Error(field + ' 不是合法 SHA-1');
+  return value.toLowerCase();
+}
+
+function validatedUrls(urls: string[], field: string): string[] {
+  let result: string[] = [];
+  for (let url of urls) {
+    if (!isSafeHttpUrl(url)) throw new Error(field + ' 包含不安全 URL');
+    if (result.indexOf(url) < 0) result.push(url);
+  }
+  if (result.length === 0) throw new Error(field + ' 没有可用 URL');
+  return result;
+}
+
+export interface DownloadProgress {
+  /** 引擎的字节比例与真实文件计数独立；共享子集可以明确标为估算。 */
+  fraction?: number;
+  estimated?: boolean;
+  verifiedBytes?: number;
+  verifiedFiles?: number;
+  receivedBytes?: number;
+  cachedBytes?: number;
+  stage: string;
+  current: number;
+  total: number;
+  fileName: string;
+  /** 人类可读的速度字符串，如 "1.2 MB/s"。仅供 UI 文案；机器侧请用 speedBps。 */
+  speed?: string;
+  /** Phase 6.5 重构后新增：直接的 bytes/s 数值，省去下游解析。0 表示空闲或未知。 */
+  speedBps?: number;
+  error?: string;
+  etaSeconds?: number;
+  bytesDone?: number;
+  bytesTotal?: number;
+}
+
+export type ProgressCallback = (progress: DownloadProgress) => void;
+
+// 2026-05-06：Phase 7 解锁 export 以支持 McDownloader.filterLibraries 的纯函数单元测试。
+export interface LibraryDownload { path: string; url: string; sha1: string; size: number; }
+export interface LibraryDownloads { artifact?: LibraryDownload; }
+export interface RuleOs { name: string; }
+export interface LibraryRule { action: string; os?: RuleOs; }
+export interface LibraryEntry { name: string; downloads?: LibraryDownloads; rules?: LibraryRule[]; url?: string; }
+interface ClientDownload { url: string; sha1: string; size: number; }
+interface VersionDownloads { client: ClientDownload; }
+interface AssetIndex { id: string; url: string; sha1: string; size: number; totalSize: number; }
+export interface VersionJson { id: string; downloads: VersionDownloads; libraries: LibraryEntry[]; assetIndex?: AssetIndex; }
+export interface FetchVersionInfoResult {
+  versionJson: VersionJson;
+  rawJson: string;
+}
+
+export class McDownloader {
+  private mcDir: string;
+  private onProgress: ProgressCallback | null = null;
+  private cancelled = false;
+  private currentSpeed: string = '';
+  private currentSpeedBps: number = 0;       // Phase 6.5: 给下游免去 parseSpeed 重复解析
+  /** 首个失败分支的收据在其它分支收尾后仍可读，避免共享 owner 被自动释放后丢失详情。 */
+  failureView: DownloadTaskView | undefined = undefined;
+  private activeTaskId: number = 0;          // 正在运行的 NAPI task id，支持 cancel
+  /** 本实例创建过且尚未确认 purge 的全部 native owner（成功自动 purge 也会幂等移除）。 */
+  private ownedTaskIds: number[] = [];
+  private readonly mgr: DownloadManager = DownloadManager.instance();
+
+  /**
+   * 归属的活动主键（活动账本 · L2-b）；0 = 不归属。
+   *
+   * 由任务适配器用自己的 `startedAtMs` 赋值。填了它，本次下载在 native 侧产生的
+   * 日志（`DL_MULTI` 的 URL / 换源 / 重试 / 失败原因）才会被分流进该活动的账本 ——
+   * 那正是排查下载失败最有价值的部分。
+   */
+  activityId: number = 0;
+
+  /**
+   * `activityId` 对应的 logger 缓存（活动账本 · 缺陷 1 修复）。
+   *
+   * `ActivityLogger.activityId` 是 readonly，而本类的 `activityId` 是**构造后**才被
+   * 适配器赋值的，所以不能在构造里一次性 new 好，只能在用的时候比对、变了再重建。
+   * 不每次都 new 是因为进度类日志在循环里高频调用。
+   */
+  private alogCache_: ActivityLogger = new ActivityLogger(0);
+
+  /** 取绑定当前活动的 logger；`activityId` 变了会自动重建。 */
+  private alog(): ActivityLogger {
+    if (this.alogCache_.id() !== this.activityId) {
+      this.alogCache_ = new ActivityLogger(this.activityId);
+    }
+    return this.alogCache_;
+  }
+
+  constructor(mcDir: string) { this.mcDir = mcDir; }
+
+  setProgressCallback(cb: ProgressCallback) { this.onProgress = cb; }
+
+  /** v5: 返回当前活跃的 NAPI taskId（用于 DownloadTask 调用 deleteTaskFiles 等） */
+  getActiveTaskId(): number { return this.activeTaskId; }
+
+  private trackTask_(taskId: number): void {
+    if (taskId <= 0) return;
+    this.activeTaskId = taskId;
+    if (this.ownedTaskIds.indexOf(taskId) < 0) this.ownedTaskIds.push(taskId);
+    // 分支取消可能早于后台准备交付首个 ID，迟到的控制句柄必须在首次发请求前停止。
+    if (this.cancelled) this.mgr.cancel(taskId);
+  }
+
+  /** 仅在高层任务已终态时调用；任一 native execution 未收敛则保留该 id 并返回 false。 */
+  purgeNativeOwners(): boolean {
+    let retained: number[] = [];
+    for (let taskId of this.ownedTaskIds) {
+      let purged = false;
+      try { purged = this.mgr.purgeTask(taskId); } catch (e) { purged = false; }
+      if (!purged) retained.push(taskId);
+    }
+    this.ownedTaskIds = retained;
+    if (this.activeTaskId > 0 && retained.indexOf(this.activeTaskId) < 0) this.activeTaskId = 0;
+    return retained.length === 0;
+  }
+
+  /**
+   * 取消：同时取消 NAPI 当前任务。NAPI cancelTask 幂等，下次 start 会走断点续传。
+   */
+  cancel() {
+    this.cancelled = true;
+    if (this.activeTaskId > 0) {
+      try {
+        this.mgr.cancel(this.activeTaskId);
+      } catch (e) {
+        this.alog().warn(TAG, `cancel task ${this.activeTaskId} threw`, e, LOG_DOMAIN_DOWNLOAD);
+      }
+      this.activeTaskId = 0;
+    }
+  }
+
+  private report(stage: string, current: number, total: number, fileName: string,
+                 error?: string, etaSeconds?: number, bytesDone?: number, bytesTotal?: number) {
+    if (this.onProgress) {
+      this.onProgress({ stage, current, total, fileName,
+        speed: this.currentSpeed, speedBps: this.currentSpeedBps, error,
+        etaSeconds, bytesDone, bytesTotal });
+    }
+  }
+
+  private reportFromView(stage: string, current: number, total: number, fileName: string, v: DownloadTaskView) {
+    this.updateSpeedFromView(v);
+    if (v.finished && !v.success && !v.aborted) this.failureView = v;
+    if (this.onProgress) {
+      this.onProgress({ stage, current, total, fileName, fraction: v.progress, estimated: v.progressEstimated,
+        verifiedBytes: v.verifiedBytes, verifiedFiles: v.verifiedFiles, receivedBytes: v.receivedBytes, cachedBytes: v.cachedBytes,
+        speed: this.currentSpeed, speedBps: this.currentSpeedBps,
+        etaSeconds: v.etaSeconds, bytesDone: v.bytesDone, bytesTotal: v.bytesTotal });
+    }
+  }
+
+  /** 从 DownloadTaskView 刷新 currentSpeed（字符串）+ currentSpeedBps（数值） */
+  private updateSpeedFromView(v: DownloadTaskView) {
+    this.currentSpeedBps = v.speedBps > 0 ? v.speedBps : 0;
+    this.currentSpeed = this.currentSpeedBps > 0 ? formatSpeed(this.currentSpeedBps) : '';
+  }
+
+  // ============================================================
+  //  元数据 HTTP（Phase 3.5: 走 C++ NAPI 引擎；Phase 2.3: TTL 磁盘缓存）
+  // ============================================================
+
+  /**
+   * 拉取元数据文本（manifest / version.json / assetIndex / Forge file_list 等）。
+   *
+   * Phase 2.3：三段式缓存策略
+   *   1. TTL 内 cache hit → 直接返回 body，0 网络
+   *   2. TTL 过期但有 cache + ETag/Last-Modified → 发 If-None-Match / If-Modified-Since
+   *      → 304 命中 → touch + 返回旧 body（仅一次 HEAD-like 往返，无 body 传输）
+   *      → 200 → 用新 body 覆盖 cache + 返回
+   *   3. 完全无 cache → 直接 GET，写入 cache
+   * Phase 3.5：委托给 `DownloadManager.fetchTextEx` → C++ `engine.fetchToBufferEx`（libcurl），
+   *            与文件下载共享 CA bundle / UA / 坏主机黑名单。
+   *
+   * @param primaryUrl  首选 URL（也是缓存 key）
+   * @param mirrors     次源 URL 列表；主源失败时由 NAPI 内部依次 fallback
+   * @param maxAgeMs    缓存 TTL 毫秒；0 = 不缓存；-1 = 永不过期（content-addressed URL）；>0 = TTL
+   */
+  private async httpGet(
+    primaryUrl: string,
+    mirrors?: string[],
+    maxAgeMs: number = 0,
+  ): Promise<string> {
+    if (!isSafeHttpUrl(primaryUrl)) throw new Error('元数据 URL 不安全');
+    let mirrorList: string[] = [];
+    let inputMirrors: string[] = mirrors !== undefined ? mirrors : [];
+    for (let mirror of inputMirrors) {
+      if (!isSafeHttpUrl(mirror)) throw new Error('元数据镜像 URL 不安全');
+      if (mirror !== primaryUrl && mirrorList.indexOf(mirror) < 0) mirrorList.push(mirror);
+    }
+
+    // MC公共元数据在查缓存之前应用同一来源约束，避免官方档仍按旧BMCL primary的
+    // key命中/请求镜像。未知作者原始地址保留；若没有允许来源就明确失败，不补镜像。
+    let allowed = selectMcSourceUrls([primaryUrl].concat(mirrorList));
+    if (allowed.length === 0) throw new Error('仅官方来源下没有可用的MC元数据地址');
+    primaryUrl = allowed[0];
+    mirrorList = allowed.slice(1);
+
+    // Phase 2.3 step 1: TTL 内直接命中
+    if (maxAgeMs !== 0) {
+      let store = getMetadataCacheStore();
+      if (store.isReady()) {
+        let cached = store.get(primaryUrl, maxAgeMs);
+        if (cached !== null) return cached;
+      }
+    }
+
+    // Phase 2.3 step 2: 检查是否有"过期但有 ETag"的旧 cache，构造条件请求头
+    let reqHeaders: Record<string, string> | undefined = undefined;
+    if (maxAgeMs !== 0) {
+      let store = getMetadataCacheStore();
+      if (store.isReady()) {
+        let oldMeta = store.getMeta(primaryUrl);
+        if (oldMeta && (oldMeta.etag !== undefined || oldMeta.lastModified !== undefined)) {
+          let conditional = buildConditionalRequest(oldMeta);
+          if (Object.keys(conditional).length > 0) {
+            reqHeaders = conditional;
+          }
+        }
+      }
+    }
+
+    // 这里只处理公开Mojang元数据和缓存条件头，显式允许元数据走网关；通用API及
+    // CF业务鉴权入口保持默认不允许。Native仍验证业务头、白名单和票据。
+    let resp: FetchTextRichResult = await this.mgr.fetchTextEx(
+      primaryUrl, mirrorList, META_TIMEOUT_SECONDS, reqHeaders, undefined, canRelayPublicMcMetadata(allowed));
+
+    // Phase 2.3 step 2-cont: 304 → 用本地 body + touch fetchedAt
+    if (resp.statusCode === 304) {
+      let store = getMetadataCacheStore();
+      let cachedBody = store.isReady() ? store.getBody(primaryUrl) : null;
+      if (cachedBody !== null) {
+        store.touch(primaryUrl);
+        this.alog().info(TAG, `304 Not Modified, using cached body: ${primaryUrl}`, LOG_DOMAIN_DOWNLOAD);
+        return cachedBody;
+      }
+      // 服务端说 304 但本地 cache 已被清 → 异常，fallthrough 到一次普通 GET
+      this.alog().warn(TAG, `304 received but local cache missing, refetching: ${primaryUrl}`, null, LOG_DOMAIN_DOWNLOAD);
+      // 2026-05-23 ArkTS 严格模式：fetchText 报 'Function may throw'（网络层）。
+      // 包 try-catch + rethrow，让上层 cacheGetText 的 try-catch 接住。
+      let plain: string;
+      try {
+        // 无缓存正文的304必须重新走同一公共GET权限及来源约束，不能在恢复分支掉回
+        // 默认不经relay的旧fetchText，也不因设置变化把镜像重新补回候选。
+        plain = await fetchPublicMcMetadata([primaryUrl].concat(mirrorList), META_TIMEOUT_SECONDS);
+      } catch (e) {
+        this.alog().warn(TAG, 'fetchText fallback failed', e, LOG_DOMAIN_DOWNLOAD);
+        throw e as Error;
+      }
+      if (maxAgeMs !== 0 && plain.length > 0) {
+        try { if (store.isReady()) store.put(primaryUrl, plain); } catch (e) { /* */ }
+      }
+      return plain;
+    }
+
+    // Phase 2.3 step 3: 200 OK → 写 cache（含 ETag / Last-Modified 提取）
+    if (maxAgeMs !== 0 && resp.body.length > 0) {
+      try {
+        let store = getMetadataCacheStore();
+        if (store.isReady()) store.put(primaryUrl, resp.body, resp.headers);
+      } catch (e) { /* non-fatal */ }
+    }
+
+    return resp.body;
+  }
+
+  // ============================================================
+  //  拆分后的公开方法（供 DownloadTask 编排调用）
+  // ============================================================
+
+  /**
+   * 获取版本信息：下载 manifest → 查找版本 → 下载 version.json
+   * 返回解析后的 VersionJson 对象和原始 JSON 字符串。
+   */
+  async fetchVersionInfo(version: string): Promise<FetchVersionInfoResult> {
+    this.cancelled = false;
+    let safeVersion = requireSafeSegment(version, 'version');
+    this.report('获取版本信息', 0, 2, 'version_manifest_v2.json');
+
+    const manifest = await loadMcVersionManifest(MANIFEST_CACHE_MS, false, safeVersion);
+    if (this.cancelled) throw new CancelledError();
+    const versionEntry = manifest.versions.find((entry: McManifestVersion): boolean => entry.id === safeVersion);
+    if (versionEntry === undefined) throw new Error('版本 ' + safeVersion + ' 未找到');
+
+    this.report('获取版本详情', 1, 2, safeVersion + '.json');
+    const rawJson = await this.httpGet(officialGameFile(versionEntry.url), [], IMMUTABLE_CACHE_MS);
+    if (this.cancelled) throw new CancelledError();
+    if (!rawJson.startsWith('{')) {
+      throw new Error('非 JSON 响应: ' + rawJson.substring(0, 100));
+    }
+    let versionJson: VersionJson = JSON.parse(rawJson) as VersionJson;
+    let returnedVersionId = requireSafeSegment(versionJson.id, 'versionJson.id');
+    if (returnedVersionId !== safeVersion) {
+      throw new Error('versionJson.id 与请求版本不一致');
+    }
+
+    this.alog().info(TAG, `Fetched version info: ${safeVersion} (libs=${versionJson.libraries.length})`, LOG_DOMAIN_DOWNLOAD);
+    let result: FetchVersionInfoResult = { versionJson: versionJson, rawJson: rawJson };
+    return result;
+  }
+
+  /**
+   * 下载 client.jar 到指定目录。
+   *
+   * 委托 DownloadManager（libcurl NAPI 引擎）：
+   *   - 下载只使用 Mojang 发布的地址及摘要。
+   *   - client 专用 4 连接硬上限（恢复 beta.5 连接规模，不回退统一下载器）
+   *   - sha1 + size 校验（引擎内部 FileChecker）
+   *   - 断点续传（.download-meta 序列化分段进度）
+   *
+   * @param versionJson 版本信息
+   * @param destDir 目标目录（jar 保存为 destDir/<version>.jar）
+   * @returns 结果摘要字符串
+   */
+  async downloadClientJar(versionJson: VersionJson, destDir: string): Promise<string> {
+    let version = requireSafeSegment(versionJson.id, 'versionJson.id');
+    let clientPath = destDir + '/' + version + '.jar';
+    let clientSize = versionJson.downloads.client.size;
+    if (clientSize <= 0) throw new Error('client.size 非法');
+    let clientSha1 = requireSha1(versionJson.downloads.client.sha1, 'client.sha1');
+
+    this.ensureDir(destDir);
+
+    // H-1 修复：删除 ArkTS 层 fileIsValid 短路。原实现只比 size 不比 SHA1，
+    // 会让"size 正确但内容损坏"的文件被静默接受。统一交引擎 preCheckExistingFile
+    // 做 size+SHA1 校验，正确性优先于节省单次 NAPI 调度开销（< 1ms）。
+    // 命中的文件会瞬间转 Finished，不会真正发起 HTTP。
+
+    let urls = validatedUrls([officialGameFile(versionJson.downloads.client.url)], 'client.urls');
+
+    let totalMB = (clientSize / 1048576).toFixed(1);
+    this.report('下载 client.jar', 0, clientSize, '0/' + totalMB + ' MB');
+
+    // 仅使用经核验的 Mojang 客户端地址，分段和并发交给下载引擎。
+    let file: DownloadFileSpec = {
+      localPath: clientPath,
+      urls: urls,
+      allowedRoot: destDir,
+      orderedVersionDownload: useOrderedMcDownload(),
+      check: { sha1: clientSha1, size: clientSize },
+    };
+    let spec: DownloadTaskSpec = {
+      name: `client.jar ${version}`,
+      files: [file],
+      activityId: this.activityId,
+    };
+
+    try {
+      await this.mgr.createAndWait(spec, (v: DownloadTaskView) => {
+        this.trackTask_(v.taskId);
+        let dlMB = (v.bytesDone / 1048576).toFixed(1);
+        let pct = Math.round((v.progress || 0) * 100);
+        this.reportFromView('下载 client.jar', v.bytesDone, clientSize,
+          `${dlMB}/${totalMB} MB (${pct}%) ${this.currentSpeed}`, v);
+      });
+    } catch (e) {
+      if (this.cancelled) throw new CancelledError();
+      throw new Error('client.jar 下载失败: ' + (e as Error).message);
+    } finally {
+      this.activeTaskId = 0;
+    }
+
+    if (this.cancelled) throw new CancelledError();
+    return `✅ client.jar (${totalMB} MB)`;
+  }
+
+  /**
+   * 下载 libraries 到 mcDir/libraries/。
+   *
+   * 整个 libraries 集合作为**一个** DownloadTask 提交给 NAPI 引擎：
+   *   - 多个 NetFile（一个 lib 一个），共享 Engine 的 worker pool
+   *   - 小 lib 单段直下，大 lib 多段分下（NetFile.Config.piece_min_bytes=1MB）
+   *   - 每 lib 独立 sha1+size 校验
+   *
+   * 失败语义：任一 lib 最终失败（所有源耗尽）→ 整个 task 进 Failed 状态 →
+   * createAndWait reject。Stage 3c 再细化成 "部分失败 + 继续" 的策略。
+   */
+  async downloadLibraries(versionJson: VersionJson, onlyMissing: boolean = false): Promise<string> {
+    let safeVersionId = requireSafeSegment(versionJson.id, 'versionJson.id');
+    let libs = McDownloader.filterLibraries(versionJson.libraries);
+    let libTotal = libs.length;
+    let files: DownloadFileSpec[] = [];
+    // 批次内保持同一份设置与选源观察，避免并发读清单改变已有文件的候选顺序。
+    const orderedVersionDownload = useOrderedMcDownload();
+    const preferOfficial = !shouldUseBmclapiFirst();
+    let librariesRoot = this.mcDir + '/libraries';
+    let seenPaths: Set<string> = new Set<string>();
+    this.ensureDir(librariesRoot);
+
+    // H-1 修复：删除 fileIsValid 短路。所有文件都提交给引擎，引擎的
+    // preCheckExistingFile 会做 size+SHA1 校验：命中即转 Finished、不发 HTTP，
+    // 不命中则真实下载。原 ArkTS 短路只比 size，会让 SHA1 不匹配的损坏文件被接受。
+    //
+    // onlyMissing 保留调用兼容，实际表示修复模式：只有明确的 processor 生成物免除
+    // 上游摘要检查。普通下载产物始终验证；历史无摘要 JAR 只降级到 ZIP 结构检查。
+    for (let lib of libs) {
+      // OHOS 用自带 lwjgl-ohos 替换全部原版 LWJGL；jinput 手柄库 OHOS 也不用（输入走 XComponent）。
+      // 这些库在 LaunchProfileBuilder.buildClasspath 里本就被跳过（不进 classpath、不计入完整性
+      // 校验），故下载也必须一致跳过。
+      // ⚠️ 2026-06-13 修复（1.7.10 等 ≤1.12 安装失败根因）：老 MC 的 lwjgl-platform / jinput-platform
+      //   是【natives 打包 jar】——真实产物只有带 classifier 的 *-natives-<os>.jar，不带 classifier
+      //   的基础 jar（lwjgl-platform-2.9.1.jar）在所有仓库都 404。上一版（1000170）放开老格式库下载后，
+      //   会按坐标拼出这个不存在的基础 jar 路径 → 全源 404 → 拖垮整批 libraries 下载、安装失败。
+      //   OHOS 不需要这些原版 natives（用自带 lwjgl-ohos），直接跳过。
+      let coord = lib.name
+      if (coord.indexOf('org.lwjgl') === 0
+        || coord.indexOf('net.java.jinput') === 0
+        || coord.indexOf('net.java.jutils') === 0) {
+        continue
+      }
+      if (lib.downloads && lib.downloads.artifact) {
+        // ---- 现代格式：downloads.artifact 自带 path/url/sha1/size ----
+        let artifact = lib.downloads.artifact;
+        let artifactPath = requireSafeRelativePath(artifact.path, 'library artifact.path');
+        let artifactSha1 = requireSha1(artifact.sha1, 'library artifact.sha1');
+        if (artifact.size <= 0) throw new Error('library artifact.size 非法: ' + lib.name);
+        let libPath = librariesRoot + '/' + artifactPath;
+
+        // 修复仅对已确认的 processor 生成物免除上游哈希；普通官方库必须进入 Native
+        // size/SHA 预检。缺失/损坏生成物交由对应加载器重建，不能当 Maven 原件覆盖。
+        if (onlyMissing && VersionFileVerifier.isGeneratedArtifact_(artifactPath)) {
+          if (isValidJarFile(libPath)) continue;
+          throw new Error('加载器生成文件缺失或损坏，请修复加载器：' + lib.name);
+        }
+        if (seenPaths.has(libPath)) continue;
+        seenPaths.add(libPath);
+
+        // Native 在可信根下按实际缺失情况 mkdirat，不让 UI 对每个库同步走一遍目录。
+
+        const directUrl = artifact.url || (MOJANG_LIBRARIES + '/' + artifactPath);
+        const candidates: string[] = selectMcSourceUrls([directUrl]);
+        let urls = validatedUrls(candidates, 'library artifact.urls');
+
+        files.push({
+          localPath: libPath,
+          urls: urls,
+          allowedRoot: librariesRoot,
+          orderedVersionDownload: orderedVersionDownload,
+          check: { sha1: artifactSha1, size: artifact.size },
+        });
+      } else {
+        // ---- 老格式（FML legacy，如 1.8.9 Forge）：仅 name + 可选 url 仓库根，无 downloads.artifact ----
+        //
+        // 2026-06-13 修复：原先这里 `if (!lib.downloads || !lib.downloads.artifact) continue;`
+        // 把所有老格式库直接跳过 → RepairTask"修复"对 1.8.9 等老 Forge 的依赖库（launchwrapper /
+        // asm-all / scala-* / akka / typesafe-config / jline 等）根本不下载 → 修复后完整性校验
+        // 仍报缺失。这些库在老 FML 的 version.json 里只声明 name（+ 偶有仓库根 url），需用坐标
+        // 重构 maven 路径并做多源回退。死链 files.minecraftforge.net 重写为 maven.minecraftforge.net。
+        let relPath = requireSafeRelativePath(mavenToRelativePath(lib.name), 'legacy maven path');
+        let libPath = librariesRoot + '/' + relPath;
+
+        if (onlyMissing && VersionFileVerifier.isGeneratedArtifact_(relPath)) {
+          if (isValidJarFile(libPath)) continue;
+          throw new Error('加载器生成文件缺失或损坏，请修复加载器：' + lib.name);
+        }
+        // 交给 Native 同一检查器复用或下载，避免“已有件验结构、新到件只验非空”的分歧。
+        if (seenPaths.has(libPath)) continue;
+        seenPaths.add(libPath);
+
+        // Native 在可信根下按实际缺失情况 mkdirat，不让 UI 对每个库同步走一遍目录。
+
+        let candidates: string[] = [];
+        let declaredRepo: string | undefined = undefined;
+        // lib 自带仓库根（死链 files.minecraftforge.net 重写为现役 maven.minecraftforge.net）
+        if (lib.url && lib.url.length > 0) {
+          let root = lib.url
+            .replace('http://files.minecraftforge.net/maven/', 'https://maven.minecraftforge.net/')
+            .replace('https://files.minecraftforge.net/maven/', 'https://maven.minecraftforge.net/');
+          if (isSafeHttpUrl(root)) {
+            if (!root.endsWith('/')) root += '/';
+            declaredRepo = root;
+            let u = root + relPath;
+            if (isSafeHttpUrl(u) && candidates.indexOf(u) < 0) candidates.push(u);
+          }
+        }
+        // 通用兜底源：forge maven（FML 专属库）+ 阿里云（central 镜像）+ Mojang 官方库
+        let extras = [
+          'https://maven.minecraftforge.net/' + relPath,
+          'https://maven.aliyun.com/repository/public/' + relPath,
+          MOJANG_LIBRARIES + '/' + relPath,
+        ];
+        for (let u of extras) {
+          if (candidates.indexOf(u) < 0) candidates.push(u);
+        }
+
+        // 旧格式库也不能绕过正文规则。未知作者仓库没有已证明的公开镜像等价关系，
+        // 严格档只保留它自己的原始地址；已知公共仓库则移除BMCL/阿里镜像。关闭档
+        // 完整保留原候选及Native评分，不借本次修复改变其他下载策略。
+        let permitted = orderedVersionDownload ? buildMavenUrls(lib.name, declaredRepo, preferOfficial, undefined, true) :
+          (isOfficialMcSourceOnly() && declaredRepo !== undefined && !isKnownMavenRepositoryRoot(declaredRepo)
+            ? selectMcSourceUrls([declaredRepo + relPath]) : selectMcSourceUrls(candidates));
+        let safeCandidates = validatedUrls(permitted, 'legacy library.urls');
+        // 无可信摘要，只能验证容器结构；不把该结果当作来源认证。
+        files.push({
+          localPath: libPath,
+          urls: safeCandidates,
+          check: { requireJar: true },
+          allowedRoot: librariesRoot,
+          orderedVersionDownload: orderedVersionDownload,
+        });
+      }
+    }
+
+    let toCheck = files.length;
+    if (toCheck === 0) {
+      return `✅ libraries: 0 (共 ${libTotal})`;
+    }
+
+    this.alog().info(TAG, `Downloading/verifying ${toCheck} libraries...`, LOG_DOMAIN_DOWNLOAD);
+    this.report('下载 libraries', 0, toCheck, toCheck + ' 校验/下载');
+
+    // v5.1 S2-1: 引擎内部已有 30 次重试 + 1 次 NetFile Retried，无需 ArkTS 层叠加。
+    // 失败后由 DownloadTask.retry() 处理，用户可手动重试。
+    if (this.cancelled) throw new CancelledError();
+
+    // B-2 修复（2026-05-26）：拼上 versionJson.id 防止两个 MC 版本同时下载时因
+    // 文件数偶然相等被 DownloadManager.isTaskActiveByName 误判为重复任务。
+    // 详见 docs/self-inspection/2026-05-26_AMCL_多任务下载并发缺陷诊断.md §B-2
+    let spec: DownloadTaskSpec = {
+      name: `libraries ${safeVersionId} (${toCheck} files)`,
+      shareFiles: true,
+      files: files,
+      activityId: this.activityId,
+    };
+
+    try {
+      await this.mgr.createAndWait(spec, (v: DownloadTaskView) => {
+        this.trackTask_(v.taskId);
+        // H-1 修复：filesDone 现在反映"引擎校验/下载完成"的真实数量
+        let done = v.filesDone;
+        let curName = basename(v.currentFile) || done + '/' + toCheck;
+        this.reportFromView('下载 libraries', done, toCheck,
+          curName + ' ' + this.currentSpeed, v);
+      });
+    } finally {
+      this.activeTaskId = 0;
+    }
+
+    if (this.cancelled) throw new CancelledError();
+    // H-1 修复：原 "新下载 / 已存在" 区分依赖 ArkTS 短路；现在所有文件由引擎统一校验，
+    // ArkTS 无法区分"原本已存在"和"刚下载"，只能给汇总数。
+    return `✅ libraries: ${toCheck} 校验/下载 (候选 ${libTotal})`;
+  }
+
+  /**
+   * 下载 assets 到 mcDir/assets/。
+   *
+   * Asset 的特殊性：
+   *   - 每个对象的文件名就是它的 sha1 —— 校验天然靠谱
+   *   - 一般几千个小文件（<1MB），piece_limit=1 单段下载即可，不分段
+   *   - 每个对象只从 Mojang 资源服务按摘要获取
+   *
+   * asset index 也走 fetchText NAPI（Phase 3.5），按 sha1 寻址永久缓存（Phase 2.3）。
+   */
+  async downloadAssets(versionJson: VersionJson): Promise<string> {
+    if (!versionJson.assetIndex) return 'ℹ️ 无 asset index';
+
+    // assetIndex.id 决定我们写到磁盘的文件名，必须是安全段 —— 这条保留硬校验。
+    let assetIndexId = requireSafeSegment(versionJson.assetIndex.id, 'assetIndex.id');
+    // 摘要或大小提示缺失时不信任已有的缓存，仍须使用经过核查的官方索引地址。
+    let indexSha1Raw = versionJson.assetIndex.sha1;
+    let assetIndexSha1 = isValidSha1(indexSha1Raw) ? indexSha1Raw.toLowerCase() : '';
+    const sizeHint = versionJson.assetIndex.size;
+    const indexSize = Number.isSafeInteger(sizeHint) && sizeHint > 0 ? sizeHint : 0;
+    const planStarted = Date.now();
+    let indexesRoot = this.mcDir + '/assets/indexes';
+    this.report('下载 assets', 0, 0, '正在准备资源索引');
+    this.ensureDir(indexesRoot);
+
+    // 索引文件名并非内容身份。复用必须核验摘要、大小和结构；接收到的正文先在独占
+    // 暂存中验证再替换缓存，避免坏 JSON 被永远复用以及两个并发请求共享暂存文件。
+    let assetIndexPath = indexesRoot + '/' + assetIndexId + '.json';
+    let assetData: AssetIndexPlan | undefined = assetIndexSha1.length > 0 || indexSize > 0
+      ? await readAssetPlan(assetIndexPath, assetIndexSha1, indexSize) : undefined;
+    if (this.cancelled) throw new CancelledError();
+    if (assetData === undefined) {
+      let indexUrls = validatedUrls([officialGameFile(versionJson.assetIndex.url)], 'assetIndex.urls');
+      let staging = assetIndexPath + '.checking-' + newVersionInstallOwner();
+      try {
+        for (let url of indexUrls) {
+          if (this.cancelled) throw new CancelledError();
+          try {
+            // 跳过文本 TTL/条件缓存，每个来源最多请求一次；哈希错或 JSON 坏也能切源。
+            let content = await this.httpGet(url, [], 0);
+            if (this.cancelled) throw new CancelledError();
+            if (!content.length) continue;
+            const candidate = await readAssetPlan(staging, assetIndexSha1, indexSize, content);
+            if (this.cancelled) throw new CancelledError();
+            if (!candidate) continue;
+            fs.renameSync(staging, assetIndexPath);
+            assetData = candidate;
+            break;
+          } catch (e) {
+            if (this.cancelled) throw new CancelledError();
+            this.alog().warn(TAG, '资源索引来源校验失败：' + url, e as Object, LOG_DOMAIN_DOWNLOAD);
+          }
+        }
+      } finally {
+        try { fs.unlinkSync(staging); } catch (e) { /* 已激活或没有暂存。 */ }
+      }
+      if (assetData === undefined) throw new Error('所有来源的资源索引均不可用或校验失败');
+    }
+    // 整批固定来源顺序，实际请求仍由 Native 核实实时网关、权限和重定向。
+    const named = VersionFileVerifier.usesNamedAssets(assetData.virtual, assetData.mapped);
+    const layoutRoot = VersionFileVerifier.assetRoot(this.mcDir, named);
+    this.ensureDir(layoutRoot);
+    const bases = validatedUrls([MOJANG_RESOURCES + '/'], 'asset object.urls');
+    const ordered = useOrderedMcDownload();
+    const files: DownloadFileSpec[] = [];
+    const spec: DownloadTaskSpec = { name: 'assets ' + assetIndexId, shareFiles: true, files: files, activityId: this.activityId };
+    // 现代资源只有两级确定的相对路径。公共根、来源、策略只传一次，保留命名资源的一名一件语义。
+    // 小批次直接复用普通传输，无需为极少数条目分配额外的共享批次索引。
+    if (!named && assetData.count >= 64) {
+      spec.objectBatch = { root: layoutRoot, rows: assetData.rows, count: assetData.count,
+        totalBytes: assetData.totalBytes, bases: bases, ordered: ordered };
+    } else if (assetData.count > 0) {
+      const rows = assetData.rows.split('\n');
+      let lastYield = Date.now();
+      for (let i = 0; i < rows.length; i++) {
+        if ((i & 63) === 0 && Date.now() - lastYield >= 4) {
+          await new Promise<void>((resolve): void => { setTimeout(resolve, 0); });
+          if (this.cancelled) throw new CancelledError();
+          lastYield = Date.now();
+        }
+        const hash = rows[i].substring(0, 40);
+        const size = Number(rows[i].substring(40));
+        const destPath = VersionFileVerifier.assetPath(layoutRoot, named, named ? assetData.names[i] : '', hash);
+        if (!destPath.length) continue;
+        const relative = hash.substring(0, 2) + '/' + hash;
+        files.push({ localPath: destPath, allowedRoot: layoutRoot,
+          urls: bases.map((base: string): string => base + relative), orderedVersionDownload: ordered,
+          check: size > 0 ? { sha1: hash, size: size } : { sha1: hash } });
+      }
+    }
+    // 实际任务分母只含去重后可提交的文件；索引中多个资源名可能引用同一内容。
+    const assetTotal = assetData.logicalCount;
+    const toCheck = spec.objectBatch?.count ?? files.length;
+    const skippedTotal = assetData.count - toCheck;
+    if (skippedTotal > 0) this.alog().warn(TAG, '跳过不安全的命名资源：' + skippedTotal, null, LOG_DOMAIN_DOWNLOAD);
+    if (!toCheck) return 'assets: 0 (共 ' + assetTotal + ')';
+    spec.name += ' (' + toCheck + ' files)';
+    this.report('下载 assets', 0, toCheck, '正在准备 ' + toCheck + ' 个游戏资源');
+    this.alog().info(TAG, 'assets task: index=' + assetIndexId + ' layout=' + (named ? 'virtual' : 'objects')
+      + ' files=' + toCheck + '/' + assetTotal, LOG_DOMAIN_DOWNLOAD);
+    if (this.cancelled) throw new CancelledError();
+    try {
+      // 分开记录等待索引的总时间和同步建批耗时。两者都不包含随后等待正文与校验的时间。
+      const submitting = Date.now();
+      const pending = this.mgr.createAndWait(spec, (v: DownloadTaskView): void => {
+        this.trackTask_(v.taskId);
+        const current = basename(v.currentFile) || v.filesDone + '/' + toCheck;
+        this.reportFromView('下载 assets', v.filesDone, toCheck, current, v);
+      });
+      this.alog().info(TAG, 'resource plan files=' + toCheck + ' prepareMs=' + (submitting - planStarted) +
+        ' submitMs=' + (Date.now() - submitting), LOG_DOMAIN_DOWNLOAD);
+      await pending;
+    } finally { this.activeTaskId = 0; }
+    if (this.cancelled) throw new CancelledError();
+    this.report('下载 assets', toCheck, toCheck, '完成');
+    // H-1 修复：原 "新下载 / 已存在" 区分依赖 ArkTS 短路；现在所有文件由引擎统一校验。
+    let skippedNote = skippedTotal > 0 ? `，跳过 ${skippedTotal} 条无效条目` : '';
+    return `✅ assets: ${toCheck} 校验/下载 (共 ${assetTotal})${skippedNote}`;
+  }
+
+  // ============================================================
+  //  过滤 libraries
+  // ============================================================
+
+  /**
+   * 过滤 libraries
+   * - 无 rules → 包含
+   * - java-objc-bridge → 强制包含（MC 的 eoy 类直接引用 ca.weblite.objc.Client）
+   *   我们通过提供 dummy libobjc.A.so 来防止 JNA 加载崩溃
+   * - 其他有 rules 的 → 标准 allow/disallow 判断（伪装为 Linux）
+   *
+   * 2026-05-06：Phase 7 解锁为 public static 以支持纯函数单元测试（零 IO / 零 NAPI）。
+   */
+  static filterLibraries(libraries: LibraryEntry[]): LibraryEntry[] {
+    let result: LibraryEntry[] = [];
+    for (let lib of libraries) {
+      // 和解析器、完整性面板共用同一份平台过滤，平台替代包仍由后续专门分支处理。
+      if (VersionParser.checkLibraryRules(lib.rules, lib.name)) {
+        result.push(lib);
+      } else {
+        if (DiagnosticPolicy.isDeveloperBuild()) hilog.debug(0x0000, TAG, 'Excluded library by rules: %{public}s', lib.name);
+      }
+    }
+    return result;
+  }
+
+  // ============================================================
+  //  文件工具
+  // ============================================================
+
+  private ensureDir(dir: string) {
+    try { fs.mkdirSync(dir, true); } catch (e) { /* 已存在 */ }
+  }
+
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "path": "MyApplication/prebuilt/lwjgl3/lwjgl3_src",
+    "commit": "30fac9b95f99cda97312232be25ba55297bf9951",
+    "url": "https://github.com/LWJGL/lwjgl3.git",
+    "section": "lwjgl-natives"
+  },
+  {
+    "path": "MyApplication/prebuilt/mobilegl/src",
+    "commit": "a44c60eba8e06623a9650dc8364e4fdbb061880b",
+    "url": "https://github.com/LZZLHY/MobileGL.git",
+    "section": "mobilegl"
+  },
+  {
+    "path": "MyApplication/prebuilt/mobileglues/mg_src",
+    "commit": "7cf33a1d57c529ecfc9fd298c754ff2870b76a7a",
+    "url": "https://github.com/LZZLHY/MobileGlues.git",
+    "section": "mobileglues"
+  }
+]

@@ -1,0 +1,520 @@
+# =============================================================================
+# deps.lock — AMCL 第三方依赖精确锁
+# =============================================================================
+#
+# 替代了 deps.versions（保留作历史参考但不再被构建脚本读取）。
+# 本文件由 release 负责人手动更新；各消费脚本应校验自己使用的 section。
+# 当前 setup_deps.sh 已对 [mobileglues] 强制校验 repo + 40 位 commit；LWJGL 走
+# submodule，OpenAL Soft 校验锁定 commit 后应用 OHAudio 补丁；尚未完成全依赖统一强校验。
+#
+# 详见 docs/guides/third-party-deps-restructure-plan.md §5（deps.lock 设计）
+#
+# 字段语义:
+#   upstream = 上游 URL（仅供 reference + upstream-watch.yml 监听 "该不该升级"）
+#   repo     = setup_deps.sh 实际拉取的 URL（一般为我们的 *-mirror 镜像）
+#   commit   = 40-char SHA-1，pin 到具体内容
+#   tag      = 上游 release tag（mutable，故 commit 字段也必须填）
+#
+# SDL 窗口库与手柄库共同锁定 libsdl-org/SDL 的官方 commit，branch 用于检查上游更新。
+# abi_base 是 LWJGL 的接口对照提交；两个角色分别锁定配方摘要、嵌入版本串、原始与包内 ELF。
+# 取源、升级和回退见 prebuilt/sdl3/README.md。其他依赖按各自锁节声明的来源与版本方式维护。
+#
+# Mirror 仓策略详见 §3.5。当 *-mirror 仓尚未建立时，repo 字段可临时指向 upstream，
+# 但 setup_deps.sh 启动时会打印 ⚠️ 警告。
+#
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# [mobileglues] — OpenGL → GLES translation layer
+# Source: prebuilt/mobileglues/mg_src (tracked gitlink).
+#
+# 版本由官方 source/main 与 Android 插件所用 renderer 的同树关系确定。
+# fork 从精确基线重放必要的嵌入、驱动和渲染语义提交。正式来源、逐项取舍
+# 见 docs/guides/mobileglues-2.0-ohos-governance.md；相对上游的完整差异
+# 见 prebuilt/mobileglues/reviewed-delta.tsv。工作树补丁队列保持为空。
+# -----------------------------------------------------------------------------
+[mobileglues]
+upstream               = https://github.com/MobileGL-Dev/MobileGlues.git
+repo                   = https://github.com/LZZLHY/MobileGlues.git
+branch                 = amcl/2.0.1-ohos
+commit                 = 7cf33a1d57c529ecfc9fd298c754ff2870b76a7a
+base_commit            = e341beb88fea57e9e4153d36efa0ba1333f77dc0
+source_branch          = main
+source_main_commit     = e341beb88fea57e9e4153d36efa0ba1333f77dc0
+source_tree            = 1918ed1e4c127175628ac59cfc354bee5c10e1ae
+source_release_tag     = none
+android_renderer_commit      = 99c5dbf69077621124bcd8ba97204aa295f7c955
+android_plugin_repo          = https://github.com/MobileGL-Dev/MobileGlues-plugin.git
+android_plugin_branch        = dev
+android_plugin_commit        = cf450f32f248894bf4891cafeb17dc135b12f5a2
+android_plugin_main_commit   = 2223e5d663fc1ef83f2bb7de9d8d0fcdba3b911f
+android_plugin_renderer_path = MobileGlues
+release_repo            = https://github.com/MobileGL-Dev/MobileGlues-release.git
+release_tag             = V2.0.1
+release_commit          = 81b12d8e733a4fc5feefc4a45d5b37e4d58aec9e
+nested_spirv_cross_commit = a0fba56c34a6700f1724bf9b751da5b488a3775c
+nested_glslang_commit     = f5f664dee8146676b04a332a7233959fc3ce9681
+nested_perfetto_commit    = 40b529923598b739b2892a536a7692eedbed5685
+nested_xxhash_commit      = c2866db364b6ea3a11933e62235ddc166ba18565
+nested_ska_commit         = 21c1cec95abee1beef827e4a7c95f692875d9594
+# Planned immutable fork tag. It is intentionally not claimed as published;
+# `check-mg-pin.mjs --release` requires the remote tag to exist at this commit.
+fork_release_tag         = amcl/mobileglues-2.0.1-ohos-r2
+fork_release_tag_commit  = 7cf33a1d57c529ecfc9fd298c754ff2870b76a7a
+
+# -----------------------------------------------------------------------------
+# MobileGL 独立 fork 和构建配方见 prebuilt/mobilegl/README.md。
+# AMCL 从签名 HAP 加载独立的 libmobilegl.so，窗口宿主显式选择 DirectVulkan。
+[mobilegl]
+upstream        = https://github.com/MobileGL-Dev/MobileGL.git
+release_tag     = v26.11-alpha.2
+tag_object      = 3da3daf0736004c9fde2133e370dd20d4c8126be
+repo            = https://github.com/LZZLHY/MobileGL.git
+branch          = amcl/v26.11-alpha.2-ohos-geometry
+commit          = a44c60eba8e06623a9650dc8364e4fdbb061880b
+base_commit     = a54c7b49c9d89d7fe19ab6eaab1e5f0ef26c0ee1
+source_tree     = 1b43114ba0bba6e20f28fc858b23fe796082641d
+# glslang 的两个 External 源码按照其 known_good.json 检出。
+spirv_tools_commit   = 33e02568181e3312f49a3cf33df470bf96ef293a
+spirv_headers_commit = 2a611a970fdbc41ac2e3e328802aed9985352dca
+# vendored 单头（fork 内 include/tl/，blob 为 LF；校验哈希用 git cat-file 而非工作区文件 ——
+# Windows autocrlf 会把工作区转成 CRLF）:
+tl_expected_tag      = v1.3.1
+tl_expected_sha256   = 0788f7d544a2fdec1dd7a794e1e9863ad4cc6a8817982b6fd93fd98724b9fa19
+# 两份 ELF 的文件摘要来自同次构建；HAP 门禁再核对可装载内容。
+libmobilegl_stripped_sha256 = 16dc384cfd1f1a1f683daa5c9cab4f4d68a1515fe5bf98727abdc92ff3afc76f
+libmobilegl_unstripped_sha256 = ad86043feb76ad603135e355e9e697ab5abac0c8d523321594b44d2806b47b18
+
+# -----------------------------------------------------------------------------
+# [openal-soft] — 3D 音频库（OHAudio backend 通过 prebuilt/openal-soft/patches/ 注入）
+# 源码位置: entry/src/main/cpp/openal/openal-soft/（gitignored，setup_deps.sh 拉）
+# patches: prebuilt/openal-soft/patches/（series 应用顺序）
+# -----------------------------------------------------------------------------
+[openal-soft]
+upstream = https://github.com/kcat/openal-soft.git
+repo     = https://github.com/LZZLHY/openal-soft-mirror.git
+tag      = 1.24.3
+commit   = dc7d7054a5b4f3bec1dc23a42fd616a0847af948
+
+# -----------------------------------------------------------------------------
+# [lwjgl-jars] — LWJGL 上游 jar（运行时 classpath，从 Maven Central 拉）
+# 同步位置: prebuilt/lwjgl3/jars/（gitignored 后；P4 阶段从 git rm 移除）
+# 例外: lwjgl-glfw.jar 是我们 fork 编出来的，由 hvigor preBuild 现编（详见 §3.4.5）
+# -----------------------------------------------------------------------------
+[lwjgl-jars]
+version    = 3.4.3
+maven_base = https://repo1.maven.org/maven2/org/lwjgl
+modules    = lwjgl,lwjgl-glfw,lwjgl-opengl,lwjgl-stb,lwjgl-tinyfd,lwjgl-nanovg,lwjgl-openal,lwjgl-vulkan,lwjgl-egl,lwjgl-opengles,lwjgl-freetype,lwjgl-shaderc,lwjgl-spvc,lwjgl-vma,lwjgl-sdl,lwjgl-spng,lwjgl-jemalloc
+# 各 Maven 原包按 SHA-256 校验；最终后处理身份由现代槽 manifest 锁定。
+# 这些是 Maven Central 上游原始包的 hash；AMCL 后处理产物由独立 manifest 锁定。
+# MC 26.3 使用 3.4.3，26.4 RC1 使用 Mojang 构建，现代槽按整套绑定验证。
+# 注：lwjgl-glfw.jar 用同版本上游原版 lwjgl-glfw.jar 作 baseline（方案 B：保留上游 GLFW.class，
+#     仅由 build-prebuilt-jars.mjs 注入我们的 CallbackBridge/GLFWWindowProperties 桥接类）。
+# 现代槽使用同版本 jemalloc Java 模块和 HAP 内带 je_ 前缀的独立 OHOS 分配器。
+# 上游原始 JAR、后处理模块和 native 制品分别锁定，旧 3.2.3 槽独立取值。
+# FreeType、shaderc、SPVC、VMA 均已提供真实 OHOS native；早期“只补 Java”方案
+# 已被启动期实测推翻。模块实际提供方与完整必需接口由 module-coverage.policy.json
+# 和对应门禁验证，不能仅凭渲染后端或 JAR 存在性判断无需 native。
+lwjgl_sha256          = 46eeca5471833c3cf5da3c1da015b41e3bb3eb16dd3da03f366886da10096751
+lwjgl-glfw_sha256     = 2a60dbe93711632129a2ce6aa7e073aa58fa5450a88cde48a6af0a4dfeed606d
+lwjgl-opengl_sha256   = a92cf30f25b6fb6066f3508511f83c5c4fe2a0cff14fc2e7373bc1f6c726374f
+lwjgl-stb_sha256      = 544753f5e49c53580949b9f1fc341f0e434991303c93d5a428fbaafaacc2cd69
+lwjgl-tinyfd_sha256   = c05382c17c2e107eecd2b11f65d84b7cd7061ed89f33226d7223db66785f3ced
+lwjgl-nanovg_sha256     = ee560986daef10003c6e2b01738f1489c033897d47949aabf39802a0ecf87c9a
+lwjgl-openal_sha256   = 4a0049c8554d6890718fee76507572f2f9f8f3f6144d25d7d2ea76bccc2d9605
+lwjgl-vulkan_sha256   = acdb40767775ed1223dc3b2a8c9d3ce740c9e3c4af074444ce2dfe2ea9ba62e0
+lwjgl-egl_sha256      = a5736907eaae84cca2a20881bc81c32463538dbb1ba5a0d0161a24f3d8399213
+lwjgl-opengles_sha256 = b04d19ca16c17f9a9083294a398aef904e69ca9fc41ffaa1087f5d1b2c5e4318
+lwjgl-freetype_sha256 = b331b9d2a29c1b330c3887d33c14dab9d7eed3f763bb8f5ca559eec02d73f075
+lwjgl-shaderc_sha256  = 82c7b5270d2c78458f5720c639459710c8f086ca050eea9ab0c44256fee7a626
+lwjgl-spvc_sha256     = d737eba8512caa2f53db7a8dbea4c08d9c3d94493bb0a244e6d64af95541f742
+lwjgl-vma_sha256      = 254162ef94bd213663a417368902ea916d51e0e0fa3054d07ea0ce9a8b7ac9e6
+lwjgl-sdl_sha256      = dcb33abcbd946553176bb668be80d7adc60cb9d919ab5c71fb01fc51cacc4c8f
+lwjgl-jemalloc_sha256 = f34062b6489454f7e2c3bf5979e37667e62c7c85cd00f73760f441557cb1978a
+lwjgl-spng_sha256     = 41d6295f9b0719709a2676bcd34efd811f0255dc549740852b6cdc1f44a5cb69
+# 仅供 scripts/check-sdl3-layout.mjs 在宿主 JVM 反射 LWJGL 布局；不属于设备运行时槽位。
+lwjgl-host-natives-windows_sha256 = 8e48cf335d308a84d7e782f001a5a89fdc9a30766e82a9056f30300bdff70d01
+lwjgl-host-natives-linux_sha256   = eb88f7341461174ec2084c41c0e1bfeeed957158e59ed55d9c34a13efcbe2665
+
+# LWJGL 专用分配器。由已锁定上游源码交叉编译，HAP 内保留同一已 strip 制品。
+[jemalloc-native]
+repo       = https://github.com/jemalloc/jemalloc.git
+tag        = 5.3.1
+commit     = 81034ce1f1373e37dc865038e1bc8eeecf559ce8
+source_sha256 = 3826bc80232f22ed5c4662f3034f799ca316e819103bdc7bb99018a421706f92
+recipe     = prebuilt/jemalloc/build-ohos.sh
+size       = 322072
+sha256     = 12026c1f4170e46db2234639ee695dfd2d49fee3e1ec385d07af6755af1ec21c
+hap_size   = 322072
+hap_sha256 = 12026c1f4170e46db2234639ee695dfd2d49fee3e1ec385d07af6755af1ec21c
+
+# -----------------------------------------------------------------------------
+# [lwjgl-natives] — 现代 LWJGL 3.4.3 官方 release tag（OHOS aarch64 musl native build）
+# 2026-08-01 v8: 3.4.1 → 3.4.2，libffi 3.5.1 → 3.7.1；无后缀现代槽位整体替换。
+# 2026-05-30 v7: 升级 3.3.3 → 3.4.1（MC 26.1 / Sodium 0.8.12 / Iris 1.10.9 要求 ≥ 3.4.1）。
+#   - 编译变更：libffi 3.4.6 → 3.5.1（3.4.1 的 LibFFI 绑定新增 ffi_get_version 等符号）；
+#     core/src/main/c 的 Callback.c 改名 Upcalls.c。详见 docker/build_lwjgl_ohos.sh v7 注释。
+# 2026-05-19 v6: 从 PojavLauncherTeam fork 切到官方 release tag（fork 的 Version.class 是
+#         3.3.2-snapshot，sodium 检查失败）。
+# 编译入口: python -B docker/project.py build --component lwjgl --one-off --sysroot <SDK sysroot>
+# 产物: prebuilt/lwjgl3/natives/*.so（P7 后从 amcl-prebuilts Release 拉，先暂留 git）
+# -----------------------------------------------------------------------------
+[lwjgl-natives]
+upstream = https://github.com/LWJGL/lwjgl3.git
+repo     = https://github.com/LWJGL/lwjgl3.git
+tag      = 3.4.3
+commit   = 30fac9b95f99cda97312232be25ba55297bf9951
+libffi_version = 3.8.0
+libffi_source_sha256 = 7da3e2d9a171eb0a038f592ecad3ff2bb2550f3496d87b3b29ad0cf4430c0db4
+liblwjgl_size          = 496456
+liblwjgl_sha256        = 4e74d61c7c40163ab32597757fa8f8237d7f494192586d82fffb97ce8056bb2a
+liblwjgl_opengl_size   = 345072
+liblwjgl_opengl_sha256 = 53a99ae25d071fb003f4bdcbbe23628d943bbff636f04771c7a9e80fe57c493c
+liblwjgl_stb_size      = 444336
+liblwjgl_stb_sha256    = 7f2b9283ad8e30b467d293e1d178876ee182e61429713700c7337f2681862067
+liblwjgl_tinyfd_size   = 48672
+liblwjgl_tinyfd_sha256 = adbd009a4e9d0b739c5ecd5d987529c8c95a5d74bc7e05de75b31a5c4dc45ba2
+liblwjgl_vma_size      = 146216
+liblwjgl_vma_sha256    = 01099dfe0f61192b0860267ca927356e9b256aadfb207b7648762a844ac0a317
+liblwjgl_spng_size     = 155432
+liblwjgl_spng_sha256   = b07d7b6dbf84271657c342d192bcfc1739fd1a1bc1e696a1eb6690d9423a76f9
+
+liblwjgl_nanovg_size = 271312
+liblwjgl_nanovg_sha256 = 9b5af83f5a8cf3811ae528fc0f5a80913648036f7bdaaaca53514279764ad227
+liblwjgl_opengles_size = 120648
+liblwjgl_opengles_sha256 = 24a2c65bea36d777a6056a4d78c8f441810c133c6dd24d2dd2dcd76220414acc
+
+# -----------------------------------------------------------------------------
+# [lwjgl-jars-322] — LWJGL 3.2.3 上游 jar（多版本方案 C / 322 套，覆盖 MC 1.13–1.18.2）
+# 这些 MC 版本绑 LWJGL 3.1–3.2，调 GLFWImage.mallocStack 等 3.3.0 已删 API，故需独立一套。
+# 同步位置: prebuilt/lwjgl3/3.2.3/jars/ → rawfile/lwjgl-3.2.3/（部署到设备 lwjgl-ohos-322/）。
+# 下面是【上游原版】sha256（setup_deps 校验下载用）。⚠️ 其中 4 个会被本仓后处理（不改变下载校验）：
+#   - lwjgl-opengl/stb/tinyfd: scripts/patch-lwjgl-libname.py 改模块 native 名 → *_v322
+#   - lwjgl-glfw: build-prebuilt-jars 注入 CallbackBridge/GLFWWindowProperties（同 341 方案 B）
+# 详见 prebuilt/lwjgl3/3.2.3/README.md。
+# -----------------------------------------------------------------------------
+[lwjgl-jars-322]
+version    = 3.2.3
+maven_base = https://repo1.maven.org/maven2/org/lwjgl
+modules    = lwjgl,lwjgl-glfw,lwjgl-jemalloc,lwjgl-openal,lwjgl-opengl,lwjgl-stb,lwjgl-tinyfd
+lwjgl_sha256          = f9928c3b4b540643a1bbd59286d3c7175e470849261a0c29a81389f52265ad8b
+lwjgl-glfw_sha256     = ef279cdaeede4ca344e756a56f85a85cbd039f7931011975672dc1b900b59c8f
+lwjgl-jemalloc_sha256 = 6f790dbe775eb56be638e9d97b355313c0caf374f13545996670756a15cbfe6f
+lwjgl-openal_sha256   = 9b1bfdf60a3fe7ba6c48976411d311575fb2b7a7e7457e5589d1588719820fb0
+lwjgl-opengl_sha256   = 10bcc37506e01d1477d65f1fcf0aa672c95eb785265b28b7f321c8381093eda2
+lwjgl-stb_sha256      = 86a7d7af24419c8ebf1d3a2f50797acaa82aaa2abf32e3d1ebf5c31c84708dae
+lwjgl-tinyfd_sha256   = 7a494dc8751e5ef8cb79ce7168c7db56664813782b9192bb1130e4329b914011
+
+# -----------------------------------------------------------------------------
+# [lwjgl-natives-322] — LWJGL 3.2.3 OHOS aarch64/musl native（带 _v322 后缀，与 341 套共存）
+# 编译: docker exec ohos-debug env LWJGL_TAG=3.2.3 NATIVE_SUFFIX=_v322 \
+#         OUTPUT_DIR=/output/lwjgl322 DYNCALL_LIBS_DIR=/output/dyncall-ohos \
+#         bash /build/build_lwjgl_ohos.sh
+# ⚠️ 3.2.x 用 dyncall（非 libffi，3.3.0 才切）→ 见 [dyncall-native]。产 4 个 .so（core/opengl/stb/tinyfd）。
+# 产物入 entry/libs/arm64-v8a/。下面 sha256 是本仓已入库的 _v322 .so。
+# -----------------------------------------------------------------------------
+[lwjgl-natives-322]
+upstream = https://github.com/LWJGL/lwjgl3.git
+tag      = 3.2.3
+commit   = e41032b23adb2d494e2c492777e99e5d9697a860
+liblwjgl_v322_sha256        = 963567fc6a82bf2aa67079e11596d407580b58ce2966fc1256f2b21a6da33564
+liblwjgl_opengl_v322_sha256 = 779f0b0a0eb6cba6a0f7d0430208ef0071a2465ef2dbfebd3e266093584dd1de
+liblwjgl_stb_v322_sha256    = 6c7e3da4f1e831dd52650bc196ae9f04ba4465a73b16ac6c13badffa687b202d
+liblwjgl_tinyfd_v322_sha256 = 6fd28d56b93d83b7eb3df684d03b08ebf45508d4fba6e35000e1afd747e4204a
+
+# -----------------------------------------------------------------------------
+# 现代游戏随包 FreeType，JDK 私有字体库仍按各个运行包自己的契约构建。
+[freetype-native]
+version       = 2.15.0
+source_url    = https://downloads.sourceforge.net/project/freetype/freetype2/2.15.0/freetype-2.15.0.tar.xz
+source_sha256 = 93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5
+commit        = 37515cf56ba3349656049edbed89ffc6f6466f2d
+size          = 754568
+sha256        = a4a7c0565a526d12d1aa70d34b3dbad1310639db0cdc37436b18e8778867cc44
+hap_size      = 754568
+hap_sha256    = a4a7c0565a526d12d1aa70d34b3dbad1310639db0cdc37436b18e8778867cc44
+
+# -----------------------------------------------------------------------------
+# [dyncall-native] — dyncall 1.0（LWJGL 3.2.x 的 FFI 后端，3.3.0 起被 libffi 取代）
+# 322 套 core native 链接它。交叉编译: docker/build_dyncall_ohos.sh（CMake + OHOS 工具链）。
+# 产 libdyncall_s.a / libdyncallback_s.a / libdynload_s.a（静态库，链入 liblwjgl_v322.so，不单独入库）。
+# -----------------------------------------------------------------------------
+[dyncall-native]
+version  = 1.0
+source   = https://dyncall.org/r1.0/dyncall-1.0.tar.gz
+
+# -----------------------------------------------------------------------------
+# [gl4es] — Holy GL4ES（gl4es fork）OHOS aarch64/musl 移植：老 MC（1.7–1.16.5）固定管线渲染器
+# MobileGlues 只做现代管线（1.17+）；MC 1.13–1.16.5 用固定管线 GL（glAlphaFunc/matrix stack/
+# immediate mode）→ 需 gl4es 这类"OpenGL 1.x/2.x on GLES"翻译层。全端（Pojav/FCL/Amethyst）
+# 均 fork gl4es；AMCL 同模式维护 OHOS 分支。详见 docs/adaptation/OLD_MC_RENDERER_PLAN.md。
+# 编译: docker exec ohos-debug bash /build/build_gl4es_ohos.sh（CMake + OHOS clang/musl，NOX11）。
+# 产物: entry/libs/arm64-v8a/libgl4es.so（GL 符号翻译到 GLES；老 MC 经 org.lwjgl.opengl.libname 路由）。
+# OHOS 补丁见 prebuilt/gl4es/patches/series（随真机适配增补）。
+# -----------------------------------------------------------------------------
+[gl4es]
+upstream = https://github.com/PojavLauncherTeam/gl4es-114-extra.git
+repo     = https://github.com/PojavLauncherTeam/gl4es-114-extra.git
+commit   = 144d0dc79855b392e5256dd15fb2dbdedb17141a
+libgl4es_sha256 = e69790e7462357c4439f4ef428e059d22839c2e380678e610dcdfc81d7f88439
+
+# -----------------------------------------------------------------------------
+# [shaderc-native] — Shaderc/GLSLang/ResourceLimits/SPV/SPVOptimizer 的真实 C API 提供方
+# 与现代槽的必需查询集合一致；保留 upstream archive 的真实实现，禁止空桩。
+# 编译入口: scripts/build-shaderc-native.py --sdk <OHOS SDK> --out <仓外目录> --install
+# 配方与来源: prebuilt/shaderc/（固定源码、完整符号与 OHOS ABI 验证）
+# 产物: entry/libs/arm64-v8a/libshaderc.so（org.lwjgl.shaderc.libname 指向）
+# 详见 docs/adaptation/VULKAN_ADAPTATION_PLAN.md Phase 3。
+# -----------------------------------------------------------------------------
+[shaderc-native]
+upstream = https://github.com/google/shaderc.git
+repo     = https://github.com/google/shaderc.git
+tag      = v2026.1
+commit   = 301b4ede53d59b68bf55f95bb26412d9233c8187
+# 2026-05-31 重编：改用 OHOS NDK libcxx-ohos 头（__n1 ABI）修复 symbol not found 启动崩溃。
+# 旧产物用 Ubuntu libc++-15 头（__1）→ 设备 libc++_shared.so 是 __n1 → iostream typeinfo 找不到。
+# 详见 docker/build_shaderc_ohos.sh Step 0 大注释块 + docs/adaptation/VULKAN_ADAPTATION_PLAN.md Phase 3。
+sha256   = ca266f15770463fae8c8c0de0b8a9cfd82710ea02e2c5e8b4fa56edfb3cf115a
+
+# -----------------------------------------------------------------------------
+# [spvc-native] — KhronosGroup SPIRV-Cross 交叉编译（OHOS aarch64），导出 spvc_* C API
+# MC 26.2+ Vulkan 后端 SPIR-V 反射/转换用。版本对齐 LWJGL 3.4.1 绑定（SPIRV-Cross 0.64.0，
+# 3.3.5 起，3.4.x 未再 bump）。SPIRV_CROSS_SHARED=ON 产 libspirv-cross-c-shared.so。
+# 编译方式: 同上脚本 build_shaderc_ohos.sh 一并产出 libspirv-cross.so
+# 产物: entry/libs/arm64-v8a/libspirv-cross.so（org.lwjgl.spvc.libname 指向）
+# -----------------------------------------------------------------------------
+[spvc-native]
+upstream = https://github.com/KhronosGroup/SPIRV-Cross.git
+repo     = https://github.com/KhronosGroup/SPIRV-Cross.git
+tag      = vulkan-sdk-1.3.290.0   # 含 SPIRV-Cross 0.64.x（与 LWJGL 3.4.1 绑定一致）
+commit   = 11e6d02d379319a4b570f3eb65d4b19ea7b543bf
+# 2026-05-31 重编：同 shaderc，改用 OHOS NDK libcxx-ohos 头（__n1 ABI）。
+sha256   = 8f284a7327e77c3975ff6096a36b103436034f46bda72c6e6f9b2416e6927ed2   # libspirv-cross.so（2.77MB，导出 169 spvc_*，纯 __n1）
+
+# -----------------------------------------------------------------------------
+# [openjdk] — OpenJDK 17u（Docker 容器内编译，不在主仓 srctree）
+# patches: prebuilt/jdk/17/patches/（P6.5 阶段从 docker/patches/jdk17u/ 迁来）
+# -----------------------------------------------------------------------------
+[openjdk]
+upstream = https://github.com/openjdk/jdk17u.git
+repo     = https://github.com/LZZLHY/jdk17u-mirror.git
+tag      = jdk-17.0.13+11
+commit   = PENDING   # release 前用 git ls-remote 查 jdk-17.0.13+11 tag 对应的 commit
+
+# -----------------------------------------------------------------------------
+# [openjdk-21] — OpenJDK 21u（双版本上线，2026-05-18）
+# patches: prebuilt/jdk/21/patches/（与 17 同构，docker/port_jdk21_patches.sh 生成）
+# -----------------------------------------------------------------------------
+[openjdk-21]
+upstream = https://github.com/openjdk/jdk21u.git
+repo     = https://github.com/openjdk/jdk21u.git
+tag      = jdk-21.0.5+11
+commit   = dfcd8d2eecfe62e91070244d8eb10906dc3c812d   # 上游 jdk-21.0.5+11 tag 与两份现存构建源码 HEAD 一致；详见 prebuilt/jdk/source-provenance.json
+
+# -----------------------------------------------------------------------------
+# [openjdk-25] — OpenJDK 25u（三版本上线，2026-05-30；MC 26.1+ 要求 Java 25）
+# patches: prebuilt/jdk/25/patches/（与 21 同构，docker/port_jdk25_patches.sh 生成）
+# -----------------------------------------------------------------------------
+[openjdk-25]
+upstream = https://github.com/openjdk/jdk25u.git
+repo     = https://github.com/openjdk/jdk25u.git
+tag      = jdk-25.0.4+3
+commit   = e8f9ebe5ea813b675410a89fbfafa22e42c04e6a   # grafted HEAD of jdk-25.0.4+3
+
+# -----------------------------------------------------------------------------
+# [mc-ohos-resources] — JDK 完整产物 Release 通道（含 .so + lib/modules + libfontconfig）
+# 由 JdkManager 在运行时下载到 filesDir/jdk/17/，不入主仓 git
+# 一致性门禁：scripts/check-jdk-release-pin.mjs（preflight 的 jdk-release-pin 项）
+#   校验本节 ↔ launch/src/main/ets/JdkManager.JDK_VERSIONS['17']
+#         ↔ commons/src/main/ets/common/Constants.SUPPORTED_RELEASE_TAG/ASSET
+#         ↔ prebuilt/jdk/17/README.md
+#   外加分卷算术自洽（giteePartSizes 之和 == sizeBytes、卷名以 asset 开头）。
+#   ⚠️ 2026-08-29 之前这里写的是「CI 校验…」但**那个校验并不存在**，是空话。
+# -----------------------------------------------------------------------------
+[mc-ohos-resources]
+repo      = LZZLHY/mc-ohos-resources
+tag       = v17.0.13-ohos-5
+asset     = jdk17-ohos-full-v5.zip
+sizeBytes = 113762513
+sha256    = 0e26b0dece38156838456cfb12058d863aa9856cdd8fd648f06f9bc5e91f8ecd
+
+# -----------------------------------------------------------------------------
+# [mc-ohos-resources-21] — JDK 21 完整产物 Release 通道（双版本上线）
+# 与 [mc-ohos-resources] 同构。一致性门禁 scripts/check-jdk-release-pin.mjs 校验本节 ↔
+#   commons/src/main/ets/common/Constants.JDK21_RELEASE_TAG/ASSET
+#   launch/src/main/ets/JdkManager.JDK_VERSIONS['21']
+#   prebuilt/jdk/21/README.md
+# 以上必须与本节同步 —— 由 scripts/check-jdk-release-pin.mjs 门禁校验
+#   （preflight 的 jdk-release-pin 项，另含分卷算术自洽）。
+# 2026-05-18 release：sha256 / sizeBytes 在编译完成 + gh release upload 后回填。
+# -----------------------------------------------------------------------------
+[mc-ohos-resources-21]
+repo      = LZZLHY/mc-ohos-resources
+tag       = v21.0.5-ohos-7
+asset     = jdk21-ohos-full-v7.zip
+sizeBytes = 114267146
+sha256    = 21556d0d4fc5eea09ba27068cf8a96803bb1667b35adbc8495fdc5f831316275
+
+# -----------------------------------------------------------------------------
+# [mc-ohos-resources-25] — JDK 25 完整产物 Release 通道（三版本上线）
+# 与 [mc-ohos-resources-21] 同构。一致性门禁 scripts/check-jdk-release-pin.mjs 校验本节 ↔
+#   commons/src/main/ets/common/Constants.JDK25_RELEASE_TAG/ASSET
+#   launch/src/main/ets/JdkManager.JDK_VERSIONS['25']
+#   prebuilt/jdk/25/README.md
+# 三处必须与本节同步（门禁另含分卷算术自洽：各卷之和 == sizeBytes）。
+# 2026-05-30 release：sha256 / sizeBytes 在编译完成 + gh release upload 后回填。
+# -----------------------------------------------------------------------------
+[mc-ohos-resources-25]
+repo      = LZZLHY/mc-ohos-resources
+tag       = v25.0.4-ohos-2
+asset     = jdk25-ohos-full-v2.zip
+sizeBytes = 118872200
+sha256    = d8e31df5d199a9b34d6d13c188b71af19c2fb1738da7bf3c6eeaed89a0a37538
+
+# -----------------------------------------------------------------------------
+# [mc-ohos-resources-8] — JDK 8 完整产物 Release 通道（经典布局，2026-06-12 真机跑通）
+# 与 [mc-ohos-resources-21/25] 同构。一致性门禁 scripts/check-jdk-release-pin.mjs 校验本节 ↔
+#   launch/src/main/ets/JdkManager.JDK_VERSIONS['8']
+#   prebuilt/jdk/8/README.md
+# 两处必须与本节同步（门禁另含分卷算术自洽：各卷之和 == sizeBytes）。
+# v8u452-ohos-2：修好 4 类 clang UB（详见 prebuilt/jdk/8/patches/0002 + README），
+#   重编 libjvm.so 替换重打包；旧 v8u452-ohos-1（未修，会崩）已删除。
+# v8u452-ohos-3：在 v2 基础上补回 sun.security.util.ManifestEntryVerifier 单参构造器 (Manifest)，
+#   让 Forge modlauncher 4.x/8.x（MC 1.13–1.16.5）的 SecureJarHandler 不再 NoSuchMethodError；
+#   libjvm 与 v2 一致，仅 rt.jar 内该类更新。
+# v8u452-ohos-4：相对 v3 只替换 jre/lib/aarch64/libnet.so（IPv6 沙箱回落 patch 0010），
+#   包内其余 108 文件逐字节相同；不打 patch 重编出的 libnet.so 与 v3 出货件逐字节相同
+#   （2a302234…，120672 B）⇒ 本包与 v3 的唯一差异就是该 patch。旧 tag 与附件保持在线不动。
+# -----------------------------------------------------------------------------
+[mc-ohos-resources-8]
+repo      = LZZLHY/mc-ohos-resources
+tag       = v8u452-ohos-4
+asset     = jdk8-ohos-full-v4.zip
+sizeBytes = 39555296
+sha256    = 02c2cedb3539682de3df3d7870b855bfefaac1f4cfe53951cfe90b0dea3d3a63
+
+# -----------------------------------------------------------------------------
+# 原生下载器从官方归档交叉编译；发布仓资产另在 [amcl-prebuilts] 登记。
+[curl-native]
+curl_version          = 8.23.0
+curl_source_sha256    = 8dadd7d2536a314f982ad05a651b713f426bf7d02cc2c76cffb9796f2218e6c5
+openssl_version       = 3.5.10
+openssl_source_sha256 = 809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03
+nghttp2_version       = 1.71.0
+nghttp2_source_sha256 = c0f55121d88650e4b9227aec28cebaf664d2417ca60fe70be0f8d38829f52116
+headers_sha256        = fe2d9f6c1fe3ebbe2cd8db1530ec39369bbe0c6b74f842a8415b157d2bd51d79
+hap_stripped_sha256   = 32d7e56b30decf344f27aa780a180489224403bdde6564b36ae051845b5fbb28
+size                  = 6564048
+sha256                = d84593f683af3290d3113ccead53176882d2dd530d22b90b0b693e4b874d0169
+
+# -----------------------------------------------------------------------------
+# [cacert] — Mozilla CA bundle
+# P7.5 落地：由 setup_deps.sh 从 https://curl.se/ca/cacert-<version>.pem 拉到
+#          entry/src/main/resources/rawfile/cacert.pem，sha256 校验
+# -----------------------------------------------------------------------------
+[cacert]
+upstream = https://curl.se/ca/cacert.pem
+version  = 2026-12-03
+sha256   = e356a5219f234da64b8589947e3a6f1ed9fc0906358c8d354d804bf3c0ff2f12
+
+# -----------------------------------------------------------------------------
+# [libdrm] — DRM 用户态接口库（Mesa EGL/DRI/kopper 路径的构建依赖，Phase 2c 直呈现）
+# Mesa 开 egl/dri（→ HAVE_DRI → zink kopper WSI 直呈现路径）强依赖 libdrm。
+# 交叉编译: git clone -b libdrm-2.4.120 → meson（关全部 per-GPU 驱动，仅 core）→ 装进
+#   /ohos-sysroot-rw/usr/lib + pkgconfig 复制到 .../aarch64-linux-ohos/pkgconfig。
+# 注：OHOS 无标准 /dev/dri，libdrm 此处主要作 Mesa DRI 基础设施的【构建/链接】依赖；
+#   运行时 kopper 经 Vulkan WSI 呈现（非 DRM）。详见 docs/adaptation/ZINK_RENDERER_PLAN.md Phase 2c。
+# -----------------------------------------------------------------------------
+[libdrm]
+upstream = https://gitlab.freedesktop.org/mesa/drm.git
+repo     = https://gitlab.freedesktop.org/mesa/drm.git
+tag      = libdrm-2.4.120
+
+# -----------------------------------------------------------------------------
+# [mesa-zink] — Mesa OSMesa + Zink（OpenGL-on-Vulkan）OHOS aarch64/musl 移植
+# 目标: libOSMesa.so（含 Zink Gallium 驱动），在 Maleoon GPU 的 Vulkan 上提供真·桌面
+# OpenGL 4.6，用于跑 Voxy / Nvidium 等 MobileGlues(GL→GLES) 满足不了的 GL4.x-only mod。
+# Phase 0（能力探针）已判 Maleoon 920 = Vulkan 1.3 conformant、Zink GO。
+# 编译: docker exec ohos-debug bash /build/build_mesa_zink_ohos.sh {deps|configure|build}
+# 产物: entry/libs/arm64-v8a/libOSMesa.so（Phase 2 接入渲染器选择）。
+# patches: prebuilt/mesa-zink/patches/series（随 musl/OHOS 适配增补）。
+# 规划: docs/adaptation/ZINK_RENDERER_PLAN.md。参考: PojavLauncherTeam/osmesa-zink-builder。
+# ✅ Phase 1 交叉编译已成功（2026-06-24）：libOSMesa.so(14MB)+libglapi.so.0(382KB)，aarch64 OHOS。
+#    构建依赖 OHOS NDK libc++ __n1 头（OHOS_LIBCXX_DIR，同 shaderc）。Phase 2 集成时部署到 entry/libs。
+# -----------------------------------------------------------------------------
+[mesa-zink]
+upstream = https://gitlab.freedesktop.org/mesa/mesa.git
+repo     = https://gitlab.freedesktop.org/mesa/mesa.git
+tag      = mesa-24.3.4
+commit   = 769e51468b49b2a42f0a0eaf71cf9eed5ff4e5de
+# 产物（docker/build_mesa_zink_ohos.sh build，stripped，aarch64 OHOS）。Phase 2 集成时部署。
+libOSMesa_sha256  = cae3ecb7b62f5f328ea6c1cc965ea8f611d236577a122a1152f6f4390e34a748   # 含 zink + sha1 build-id + 静态 glapi（shared-glapi/gles 关，无 libglapi.so 依赖，16MB）
+libglapi_sha256   = (已废弃：shared-glapi=disabled 后 glapi 静态链入 libOSMesa，不再单独产 libglapi.so)
+
+# -----------------------------------------------------------------------------
+# SDL 主窗口和独立手柄共同固定到官方上游；原始和包内 ELF 各自锁定。
+# 活动输入见 prebuilt/sdl3/upstream，构建与验收入口见 prebuilt/sdl3/README.md。
+[sdl3-controller]
+version_string = SDL-d4593c2c-amcl-controller-6e6683b3b50272d3c1c2bdcf71e25635584096f0
+commit         = d4593c2c1fe695b23d30c7302b6c55ee7003913f
+patchset_sha256 = d66147a4df53a6c209f114e555659becb9f45e50d856edd46a3e9560247a7a17
+size           = 1992856
+sha256         = 0697eeab4722fafe0a3ecf8a256eef255abb4c4051adf0f7127755957664fe6d
+hap_size       = 1619600
+hap_sha256     = cf6b040dde1e4bcfeb3a08766f554f1eb02224478c138b507f6875f1e0725fff
+
+[sdl3-native]
+upstream       = https://github.com/libsdl-org/SDL.git
+repo           = https://github.com/libsdl-org/SDL.git
+branch         = main
+commit         = d4593c2c1fe695b23d30c7302b6c55ee7003913f
+abi_base       = 147a8ee32dbf9ac02f3794964490687b6bbda1bc   # release-3.4.14 = LWJGL 3.4.3 绑定所对齐的上游 release
+version_string = SDL-d4593c2c-amcl-window-6e6683b3b50272d3c1c2bdcf71e25635584096f0
+patchset_sha256 = b3b7160ca24ae0fef0409899e2a53590110418598c97419927995ca1a1fbabad
+size            = 2394464
+sha256          = afd25814862415830e56a401557a70662e52f2c02beed2696c48648ff4d98a3b
+hap_size        = 1971968
+hap_sha256      = 07a199cccb5beef135f5d8c73385f03e1781ff76f70ef918c419971af9e1d8d6
+# 两库、JDK 视图和恢复模块绑定到同一份普通 HAP。旧基线和补丁编号见 prebuilt/sdl3/README.md。
+# 历史 fallback 的原作者 MetsukiMio 及 Co-authored-by 署名见 libsdl-org/SDL#13152。
+
+# 当前为占位；P7 阶段构建脚本已就绪（.github/workflows/templates/amcl-prebuilts-build-*.yml +
+# scripts/deploy-amcl-prebuilts.sh），但实际仓库未创建。所有 _version 字段保持
+# PENDING，setup_deps.sh 第 5 步会跳过下载并提示开发者用 docker/build_*.sh 自编。
+#
+# 启用方法：
+#   1. 创建 GitHub 仓 LZZLHY/amcl-prebuilts
+#   2. bash scripts/deploy-amcl-prebuilts.sh （把 4 个 build workflow 部署进去）
+#   3. 在 amcl-prebuilts 仓 Settings → Secrets 添加 OHOS_SYSROOT_URL
+#   4. 触发各个 build-*.yml workflow_dispatch
+#   5. 把首次成功 release 的版本号 + sha256 填回本节
+#   6. setup_deps.sh 启用自动下载
+# -----------------------------------------------------------------------------
+[amcl-prebuilts]
+repo                  = LZZLHY/amcl-prebuilts
+curl_version          = PENDING
+curl_sha256           = PENDING
+libglfw_version       = PENDING
+libglfw_sha256        = PENDING
+libopenal_version     = PENDING
+libopenal_sha256      = PENDING
+lwjgl-natives_version = PENDING
+lwjgl-natives_sha256  = PENDING
+
+# JNA 不同native协议槽；保留游戏Java依赖，由实际Version.class选择。
+# 上游JAR/条目摘要与运行分配节清单统一登记，SDK strip只允许删非运行节。
+[jna-runtime]
+manifest = prebuilt/jna/manifest.json
+manifest_sha256 = 25832ce2edc66fc9eda599896ef3f0a4fe409db55fa89bfa9feca56ed1b46cbf
+
+# 标准与DH重定位绑定的独立OHOS zstd-JNI；源码、完整Java类身份和实际制品分列。
+[zstd-jni]
+repo = https://github.com/luben/zstd-jni
+version = 1.5.7-12
+commit = b1ab612ca2777d6937f418933b5899132517dab3
+inputs = prebuilt/mod-natives/zstd-jni/build-inputs.json
+inputs_sha256 = 2d8f2b391f0dcea82abae3c55a1821355f9df7962ff0342839424cf6398e1e60
+bindings = prebuilt/mod-natives/zstd-jni/verified-bindings.json
+bindings_sha256 = 7666ecacd80b9cfb0629715ad291904099501f31358bc9f201bc8218fd279426
+artifacts = prebuilt/mod-natives/zstd-jni/artifacts.json
+artifacts_sha256 = 1081e7b42823c44ea32152bdef659592c190bb6efbe1c99c0cf0d65375c1b7cf

@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "commit": "a44c60eba8e06623a9650dc8364e4fdbb061880b",
+  "sourceTree": "1b43114ba0bba6e20f28fc858b23fe796082641d",
+  "files": {
+    "libmobilegl.so": "16dc384cfd1f1a1f683daa5c9cab4f4d68a1515fe5bf98727abdc92ff3afc76f",
+    "libmobilegl.unstripped.so": "ad86043feb76ad603135e355e9e697ab5abac0c8d523321594b44d2806b47b18"
+  },
+  "runtimeIdentity": "ddf091fafe82424bea53b6f768510ce890333b2cc16ef00ea9a54322df7f52e3",
+  "cmakeCacheSha256": "c118b478b53720157f7ae3b69a5b1325d8d77358fbcc5adb502ddad81585b763",
+  "ninjaSha256": "138526b0dd2cbd28626b8ff2ce9fa2bb7e7cce7da318f8e7b3291f91ebad810c",
+  "linkFlags": "--rtlib=compiler-rt -fuse-ld=lld -static-libstdc++ -Wl,--build-id=sha1 -Wl,--warn-shared-textrel -Wl,--fatal-warnings -lunwind -Wl,--no-undefined -Qunused-arguments -Wl,-z,noexecstack   -Xlinker -Bsymbolic-functions -Xlinker --exclude-libs -Xlinker ALL"
+}

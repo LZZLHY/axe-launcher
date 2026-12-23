@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "families": {
+    "universal": {
+      "deviceTypes": [
+        "phone",
+        "tablet",
+        "2in1"
+      ],
+      "targetSdkVersion": "6.1.0(23)",
+      "compatibleSdkVersion": "6.0.0(20)",
+      "touchControls": true,
+      "desktopFrontend": true,
+      "legacyCompatibility": true,
+      "runtimeRawMouse": true,
+      "graphicsArtifactSet": "complete"
+    }
+  },
+  "products": {
+    "default": {
+      "family": "universal",
+      "channel": "standalone",
+      "publishable": false,
+      "developerDiagnostics": false,
+      "defaultBuildMode": "release"
+    }
+  }
+}

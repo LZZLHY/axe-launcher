@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "javaOutputRelease": 8,
+  "compiler": "javac 25.0.2",
+  "inputSha256": "78816db55fa7614c740ff93573354979833846dfd53fc67afa2decd38ecf7d04",
+  "sha256": "544bb6ef2983060abbfd73a159cd896aebe2b90c9bdb3adeab78e243b35307f6",
+  "size": 145321,
+  "asmSha256": "03d99a74ad1ee5c71334ef67437f4ef4fe3488caa7c96d8645abc73c8e2017d4",
+  "contractSha256": "10ab186a6fc7acc2b7536dce92096981945b9b943e741d7e9f04cd1ed402e9e2",
+  "sources": [
+    {
+      "path": "scripts/build-cpu-agent.py",
+      "sha256": "7ce0775b943d853a4b69d9f18eca4813579e583c6ec95dc9b8241271c7366182"
+    },
+    {
+      "path": "scripts/lwjgl-stack-backfill/lib/sources.json",
+      "sha256": "450bbab57a391458b543d84d4a8a548a1caaa69443bb4029deee0f9883243cbc"
+    },
+    {
+      "path": "JavaCpuAgent/ASM-LICENSE.txt",
+      "sha256": "bad262fe87ca4d6ef21fdf0ef00a94b408dfc9a2c21bdafa9b78b417bee65dc3"
+    },
+    {
+      "path": "JavaCpuAgent/src/com/amcl/cpu/CpuAgent.java",
+      "sha256": "dad313124b9344ef192e6c6b2dccf20871c472b4722dfba8d4f921f073bb82bc"
+    },
+    {
+      "path": "JavaCpuAgent/src/com/amcl/gamepad/Sdl2NativeLoader.java",
+      "sha256": "926f01599f26a04a8447e58d00b2be21916f3e040f31e518ed1e7aabefa1e539"
+    }
+  ],
+  "classes": [
+    "com/amcl/cpu/CpuAgent$CpuTransformer$1.class",
+    "com/amcl/cpu/CpuAgent$CpuTransformer$2.class",
+    "com/amcl/cpu/CpuAgent$CpuTransformer$3.class",
+    "com/amcl/cpu/CpuAgent$CpuTransformer.class",
+    "com/amcl/cpu/CpuAgent$Facts.class",
+    "com/amcl/cpu/CpuAgent.class",
+    "com/amcl/cpu/internal/asm/AnnotationVisitor.class",
+    "com/amcl/cpu/internal/asm/AnnotationWriter.class",
+    "com/amcl/cpu/internal/asm/Attribute$Set.class",
+    "com/amcl/cpu/internal/asm/Attribute.class",
+    "com/amcl/cpu/internal/asm/ByteVector.class",
+    "com/amcl/cpu/internal/asm/ClassReader.class",
+    "com/amcl/cpu/internal/asm/ClassTooLargeException.class",
+    "com/amcl/cpu/internal/asm/ClassVisitor.class",
+    "com/amcl/cpu/internal/asm/ClassWriter.class",
+    "com/amcl/cpu/internal/asm/ConstantDynamic.class",
+    "com/amcl/cpu/internal/asm/Constants.class",
+    "com/amcl/cpu/internal/asm/Context.class",
+    "com/amcl/cpu/internal/asm/CurrentFrame.class",
+    "com/amcl/cpu/internal/asm/Edge.class",
+    "com/amcl/cpu/internal/asm/FieldVisitor.class",
+    "com/amcl/cpu/internal/asm/FieldWriter.class",
+    "com/amcl/cpu/internal/asm/Frame.class",
+    "com/amcl/cpu/internal/asm/Handle.class",
+    "com/amcl/cpu/internal/asm/Handler.class",
+    "com/amcl/cpu/internal/asm/Label.class",
+    "com/amcl/cpu/internal/asm/MethodTooLargeException.class",
+    "com/amcl/cpu/internal/asm/MethodVisitor.class",
+    "com/amcl/cpu/internal/asm/MethodWriter.class",
+    "com/amcl/cpu/internal/asm/ModuleVisitor.class",
+    "com/amcl/cpu/internal/asm/ModuleWriter.class",
+    "com/amcl/cpu/internal/asm/Opcodes.class",
+    "com/amcl/cpu/internal/asm/RecordComponentVisitor.class",
+    "com/amcl/cpu/internal/asm/RecordComponentWriter.class",
+    "com/amcl/cpu/internal/asm/Symbol.class",
+    "com/amcl/cpu/internal/asm/SymbolTable$Entry.class",
+    "com/amcl/cpu/internal/asm/SymbolTable$LabelEntry.class",
+    "com/amcl/cpu/internal/asm/SymbolTable.class",
+    "com/amcl/cpu/internal/asm/Type.class",
+    "com/amcl/cpu/internal/asm/TypePath.class",
+    "com/amcl/cpu/internal/asm/TypeReference.class",
+    "com/amcl/cpu/internal/asm/signature/SignatureReader.class",
+    "com/amcl/cpu/internal/asm/signature/SignatureVisitor.class",
+    "com/amcl/cpu/internal/asm/signature/SignatureWriter.class",
+    "com/amcl/gamepad/Sdl2NativeLoader$Redirect$1.class",
+    "com/amcl/gamepad/Sdl2NativeLoader$Redirect$2.class",
+    "com/amcl/gamepad/Sdl2NativeLoader$Redirect$3.class",
+    "com/amcl/gamepad/Sdl2NativeLoader$Redirect.class",
+    "com/amcl/gamepad/Sdl2NativeLoader.class"
+  ]
+}
