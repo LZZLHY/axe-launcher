@@ -1124,7 +1124,7 @@ if(AMCL_NATIVE_DESKTOP_ONLY)
     target_link_libraries(entry PUBLIC libEGL.so)
 endif()
 
-# 星渡使用显示刷新率提示，无额外 VSync 回调。
+# 斧头启动器使用显示刷新率提示，无额外 VSync 回调。
 if(CMAKE_SYSTEM_NAME STREQUAL "OHOS")
     target_link_libraries(entry PRIVATE libnative_display_manager.so)
 endif()

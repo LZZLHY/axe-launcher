@@ -31,12 +31,12 @@ function fixture(license=java,player=ok(official)) {
   const args={id:'local-ref',username:'Steve',uuid,createdAt:1,refreshToken:'fixture-refresh',mcAccessToken:'fixture-mc',mcExpiresAt:Date.now()+3600000};
   return {calls,responses,deps,args,account:MicrosoftAccount.fromInteractiveLogin(args,deps)};
 }
-test('星渡使用维护者指定的个人目录注册，拒绝其他客户端保存的凭据',async()=>{
-  assert.equal(clientId,'51d114e8-f13f-4442-a4d0-f6b8a15dbd3b');
+test('斧头启动器拒绝 AMCL 两个历史注册以及未知客户端的凭据',async()=>{
+  assert.equal(clientId,'f6bcb18b-a417-4676-8eac-cf4d513ad5f3');
   const {account,deps,calls}=fixture();const rec=account.serialize();
   rec.capeUrl='amcl-texture:account-textures/old';rec.ownedCapes=[{id:'legacy',url:rec.capeUrl,alias:'old',isActive:true}];const payload=JSON.parse(rec.encrypted.ciphertext);
   assert.equal(payload.clientId,clientId);
-  for(const previous of [undefined,'old-client']) {
+  for(const previous of [undefined,'old-client','51d114e8-f13f-4442-a4d0-f6b8a15dbd3b','2d7924e2-a949-4c00-88e1-bcb612b42745']) {
     const a=MicrosoftAccount.fromRecord({...rec,encrypted:{...rec.encrypted,ciphertext:JSON.stringify({...payload,clientId:previous})}},deps);
     assert.equal(a.requiresSignIn(),true);assert.equal(a.getCapeUrl(),null);
     assert.equal(await a.isUsable(),false);await assert.rejects(a.verifyForLaunch());await assert.rejects(a.getAccessToken());

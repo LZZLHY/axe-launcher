@@ -84,7 +84,7 @@ function diagnosticProfilePlugin() {
         const nativeGl = process.env.AMCL_DESKTOP_NATIVE_GL_VALIDATE === '1';
         if (nativeGl && TARGET !== 'desktop') throw new Error('Native GL validation requires desktop product');
         native.arguments += ' -DAMCL_DESKTOP_NATIVE_GL_VALIDATE=' + (nativeGl ? 'ON' : 'OFF');
-        // 星渡不包含安装、签名或 HDC 控制路径。
+        // 斧头启动器不包含安装、签名或 HDC 控制路径。
         native.arguments += ' -DAMCL_ENABLE_SIDELOAD_UPDATE=OFF';
         // in-app Mesa/Zink assets are excluded from the complete artifact set.
         {

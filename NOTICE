@@ -1,4 +1,4 @@
-Xingdu Launcher / 星渡
+Axe Launcher / 斧头启动器
 Copyright (C) 2026 LZZLHY
 
 This is a modified work based on AMCL MyApplication.
@@ -7,6 +7,8 @@ Upstream source https://github.com/LZZLHY/amcl/tree/94acc36c1ba599ae8b604de14105
 Changes dated 2026-12-23 include application identity, original artwork, storage,
 sign-in and launch policy, download routing, removal of application update and
 package export services, and changes to the input and display implementations.
+On 2026-12-24 the Xingdu project was renamed Axe Launcher and received a dedicated
+Microsoft public client registration, an isolated application package and new artwork.
 See docs/provenance.md for the modification record.
 
 The original launcher code and these changes are licensed under the GNU
@@ -15,6 +17,6 @@ The license of each third-party component remains with that component.
 See MyApplication/NOTICE, MyApplication/docs/CREDITS.md, and the license
 files in MyApplication/third-party-notices and individual source directories.
 
-Xingdu is not an official Minecraft product. It is not approved by or
+Axe Launcher is not an official Minecraft product. It is not approved by or
 associated with Mojang or Microsoft. Minecraft and its trademarks belong
 to their respective owners. Contact the maintainer at 3185300855@qq.com.

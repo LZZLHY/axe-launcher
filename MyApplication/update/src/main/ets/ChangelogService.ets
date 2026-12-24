@@ -1,4 +1,4 @@
-/** 仅读取星渡随包变更记录。无远端请求，不合并其他启动器或外部历史。 */
+/** 仅读取斧头启动器随包变更记录。无远端请求，不合并其他启动器或外部历史。 */
 import { common } from '@kit.AbilityKit';
 import { util } from '@kit.ArkTS';
 import { AppLogger, LOG_DOMAIN_DOWNLOAD } from 'commons';

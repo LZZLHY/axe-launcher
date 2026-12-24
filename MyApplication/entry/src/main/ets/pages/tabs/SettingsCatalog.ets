@@ -109,7 +109,7 @@ export function settingsItems(c: SettingsCapabilities): SettingsItem[] {
     { id: 'game-log', section: 'logs', title: '最近游戏的完整日志', description: '查看最近一次游戏记录', keywords: '游戏 日志 完整' },
     { id: 'network', section: 'logs', title: '网络检测', description: '检查网络环境与下载源可达性', keywords: '网络 下载 搜索 失败 超时 检测' },
     { id: 'ledger', section: 'ledger', title: '活动账本', description: '游戏、下载与文件管理记录', keywords: '活动 历史 记录 日志' },
-    { id: 'about', section: 'about', title: '关于星渡', description: '版本、项目仓库与隐私政策', keywords: '关于 版本 联系 邮箱 许可 隐私' },
+    { id: 'about', section: 'about', title: '关于斧头启动器', description: '版本、项目仓库与隐私政策', keywords: '关于 版本 联系 邮箱 许可 隐私' },
   ];
   if (c.dockDelays) items.push({ id: 'dock-delay', section: 'appearance', title: '自动隐藏时间',
     description: '底部栏自动收起前的等待时间', keywords: '底部栏 自动隐藏时间 隐藏延迟 秒' });
@@ -145,7 +145,7 @@ export function settingsItems(c: SettingsCapabilities): SettingsItem[] {
     if (c.developer) items.push({ id: 'developer', section: 'logs', title: '开发者工具', description: '当前诊断构建提供的工具', keywords: '开发 调试 诊断 测试' });
   }
   if (!c.store) {
-    items.push({ id: 'install-help', section: 'logs', title: '构建说明', description: '从公开源码构建星渡', keywords: '怎么安装 构建 源码 帮助' });
+    items.push({ id: 'install-help', section: 'logs', title: '构建说明', description: '从公开源码构建斧头启动器', keywords: '怎么安装 构建 源码 帮助' });
     items.push({ id: 'jit-help', section: 'logs', title: 'JIT 使用帮助', description: '提示 JIT 不可用时的帮助', keywords: 'JIT 的解决办法 jit 不可用 权限 帮助' });
   }
   return items;

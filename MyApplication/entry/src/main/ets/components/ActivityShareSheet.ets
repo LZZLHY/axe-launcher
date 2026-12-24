@@ -1,6 +1,6 @@
 import { ThemeColors } from 'commons';
 import { LogShareRecord } from './LogShareClient';
-/** 仅处理旧交互回调，星渡不会加载、预览或上传日志到外部服务。 */
+/** 仅处理旧交互回调，斧头启动器不会加载、预览或上传日志到外部服务。 */
 @Component
 export struct ActivityShareSheet {
   @Prop activityId: number = 0;

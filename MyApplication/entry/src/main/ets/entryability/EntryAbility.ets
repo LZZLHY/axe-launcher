@@ -185,7 +185,7 @@ export default class EntryAbility extends UIAbility {
       AppLogger.error(TAG, 'initialize/reconcile download engine failed at boot', e as Object, LOG_DOMAIN_LAUNCH);
     }
 
-    // 注入手机端「外部存储」缓存路径（…/Download/com.lzzlhy.xingdu.launcher）。
+    // 注入手机端「外部存储」缓存路径（…/Download/com.lzzlhy.axe.launcher）。
     // 手机路线下 GameStorage.resolveMcDir 据此同步解析外部 .minecraft 根，无需启动期 picker/激活。
     // 平板路线此值通常为空（走 Environment），注入空串无副作用。
     try {

@@ -1,4 +1,4 @@
-# 构建星渡 · Building Xingdu
+# 构建斧头启动器 · Building Axe
 
 [首页](../README.md) · [English overview](../README.en.md) · [账号与审核](account-review.md) · [第三方依赖](../MyApplication/docs/CREDITS.md)
 
@@ -9,8 +9,8 @@
 建议在盘符下较短的目录工作。首次克隆不加 `--recursive`，由准备脚本按锁文件还原依赖。
 
 ```powershell
-git -c core.longpaths=true -c core.autocrlf=false clone https://github.com/LZZLHY/xingdu-launcher.git
-Set-Location xingdu-launcher
+git -c core.longpaths=true -c core.autocrlf=false clone https://github.com/LZZLHY/axe-launcher.git
+Set-Location axe-launcher
 git config core.longpaths true
 git config core.autocrlf false
 node tools/verify.mjs
@@ -19,7 +19,7 @@ node tools/verify.mjs
 来源检查只要求 Git 和 Node.js 22。账号、游戏进程和存储的宿主测试还要 TypeScript 5.9.3。以下示例把下载内容放在仓库外。把示例路径换成自己的目录。
 
 ```powershell
-$cache = 'D:\build-cache\xingdu'
+$cache = 'D:\build-cache\axe'
 npm install --prefix "$cache\host" --no-save --no-audit --no-fund --ignore-scripts typescript@5.9.3
 $env:AMCL_ETS_TYPESCRIPT = "$cache\host\node_modules\typescript"
 node tools/test.mjs
@@ -47,7 +47,7 @@ $build = @{
   SdkHome = 'D:\DevEco\command-line-tools\sdk'
   Java21 = 'D:\Java\jdk-21'
   Java25 = 'D:\Java\jdk-25'
-  Cache = 'D:\build-cache\xingdu'
+  Cache = 'D:\build-cache\axe'
   Mode = 'release'
 }
 & .\tools\build.ps1 @build

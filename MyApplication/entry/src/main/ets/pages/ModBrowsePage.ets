@@ -106,7 +106,7 @@ const TAG = 'ModBrowsePage';
 
 
 const SEARCH_DEBOUNCE_MS = 300;
-const USER_AGENT = APP_NAME + '/' + APP_VERSION + ' (https://github.com/LZZLHY/xingdu-launcher)';
+const USER_AGENT = APP_NAME + '/' + APP_VERSION + ' (https://github.com/LZZLHY/axe-launcher)';
 
 // 主模组及前置的独立卡片由 ModInstallTask 依据最终安装计划登记；
 // 页面只提交用户选择，安装服务重新核对已装状态并统一提交，避免沿用过期依赖信息。

@@ -5,7 +5,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 const app=fileURLToPath(new URL('../MyApplication/',import.meta.url));
 const ts=process.env.AMCL_ETS_TYPESCRIPT || createRequire(import.meta.url).resolve('typescript');
-const specs=['test-xingdu','test-startup-splash','test-msa-ownership','test-msa-arkts','test-account-activity-summary',
+const specs=['test-axe','test-startup-splash','test-msa-ownership','test-msa-arkts','test-account-activity-summary',
   'test-offline-appearance-runtime','test-offline-appearance-real-authlib','test-appearance-library',
   'test-mod-file-save','test-game-startup','test-game-session-host'];
 const runs=[...specs.map(s=>['scripts/'+s+'.mjs']),['tests/account-storage/run.mjs','--typescript',ts]];

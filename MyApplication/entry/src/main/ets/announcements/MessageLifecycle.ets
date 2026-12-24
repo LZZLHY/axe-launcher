@@ -91,6 +91,6 @@ export class MessageLifecycle {
   }
   /** 仅在捕获和派发新会话时调用。恢复现有窗口、保存及退出不受影响。 */
   static assertStart(context: common.UIAbilityContext): void {
-    if (MessageLifecycle.limit(context) !== null) throw new Error('启动游戏需要更新 星渡，请在消息与提醒中查看原因');
+    if (MessageLifecycle.limit(context) !== null) throw new Error('启动游戏需要更新 斧头启动器，请在消息与提醒中查看原因');
   }
 }

@@ -5,7 +5,7 @@
  * 不再各自硬编码 `filesDir + '/.minecraft'`。
  *
  *   - SANDBOX  : context.filesDir + '/.minecraft'（旧版默认、外部不可用时回退，卸载即删）
- *   - EXTERNAL : <Download>/com.lzzlhy.xingdu.launcher/.minecraft（包名文件夹 → 文件管理器显示为 星渡 图标
+ *   - EXTERNAL : <Download>/com.lzzlhy.axe.launcher/.minecraft（包名文件夹 → 文件管理器显示为 斧头启动器 图标
  *                并进"来源"；卸载不丢）
  *
  * 设备能力分叉（canIUse FolderObtain；见 docs/adaptation/手机端沙箱外存储适配方案.md）：
@@ -37,9 +37,9 @@ const DOWNLOAD_PERM: Permissions = 'ohos.permission.READ_WRITE_DOWNLOAD_DIRECTOR
 const SYSCAP_TABLET_SILENT = 'SystemCapability.FileManagement.File.Environment.FolderObtain';
 
 // 外部公共目录里的应用文件夹名 = 包名。文件管理器会把"Docs/Download/<包名>"识别为已安装
-// 应用，用 App 图标 + 标签("星渡")显示，并自动列进"来源"侧栏（实测空的包名文件夹也会出现）。
-// 星渡不进行旧启动器目录迁移，也不探测旧项目的存档。
-const EXTERNAL_FOLDER = 'com.lzzlhy.xingdu.launcher';
+// 应用，用 App 图标 + 标签("斧头启动器")显示，并自动列进"来源"侧栏（实测空的包名文件夹也会出现）。
+// 斧头启动器不进行旧启动器目录迁移，也不探测旧项目的存档。
+const EXTERNAL_FOLDER = 'com.lzzlhy.axe.launcher';
 
 export enum StorageLocation {
   SANDBOX = 'sandbox',
@@ -57,7 +57,7 @@ export class GameStorage {
   // Download 根路径缓存（getUserDownloadDir 同一会话内不变；避免热路径反复 syscall/抛异常）
   private static cachedDownloadDir: string | null = null;
 
-  // 手机端「学」到的外部应用目录（…/Download/com.lzzlhy.xingdu.launcher）。'' = 尚未学过。
+  // 手机端「学」到的外部应用目录（…/Download/com.lzzlhy.axe.launcher）。'' = 尚未学过。
   // 启动期由 EntryAbility 从 Preferences 注入；启用流程学到新值后即时再注入（本会话生效）。
   private static phoneExternalDir: string = '';
 
@@ -184,7 +184,7 @@ export class GameStorage {
   }
 
   /**
-   * 外部应用目录（…/Download/com.lzzlhy.xingdu.launcher）；不可用返回 ''。
+   * 外部应用目录（…/Download/com.lzzlhy.axe.launcher）；不可用返回 ''。
    * 设备差异封死在这里：平板用 Environment，手机用注入的缓存路径。调用方不感知设备类型。
    */
   static externalAppDir(): string {
@@ -196,7 +196,7 @@ export class GameStorage {
   }
 
   /**
-   * 外部游戏数据根（…/com.lzzlhy.xingdu.launcher/.minecraft）；不可用返回 ''。
+   * 外部游戏数据根（…/com.lzzlhy.axe.launcher/.minecraft）；不可用返回 ''。
    *
    * 内层沿用 MC 约定名 `.minecraft`（与 PC 启动器互通）。注意 Linux 文件系统下"隐藏"=
    * 文件名以 `.` 开头的约定（没有可单独开关的隐藏属性位），所以文件管理器默认不显示
@@ -242,7 +242,7 @@ export class GameStorage {
 
   /**
    * 手机：用 DocumentViewPicker DOWNLOAD 模式（无弹窗）「学」一次公共应用目录原始路径。
-   * 返回 …/Download/com.lzzlhy.xingdu.launcher（已是包名目录，勿再取父目录）；取消/失败返回 ''。
+   * 返回 …/Download/com.lzzlhy.axe.launcher（已是包名目录，勿再取父目录）；取消/失败返回 ''。
    */
   private static async learnPhoneExternalDir(ctx: common.UIAbilityContext): Promise<string> {
     try {
@@ -260,7 +260,7 @@ export class GameStorage {
 
   /**
    * 手机：确保已学到外部应用目录。已学过直接返回；否则 picker（无弹窗）学一次并落盘 + 注入。
-   * 仅在「启用外部」动作里 await。返回 appDir（…/com.lzzlhy.xingdu.launcher）或 ''（取消/失败）。
+   * 仅在「启用外部」动作里 await。返回 appDir（…/com.lzzlhy.axe.launcher）或 ''（取消/失败）。
    * 平板不应调用（平板走 Environment + requestDownloadPermission）。
    */
   static async ensurePhoneExternalDir(ctx: common.UIAbilityContext, pref: PreferenceManager, refresh: boolean = false): Promise<string> {
@@ -358,7 +358,7 @@ export class GameStorage {
   }
 
   /**
-   * 在外部 Download/com.lzzlhy.xingdu.launcher/ 下（与 .minecraft 同级）自动生成一个说明 txt，引导用户开启
+   * 在外部 Download/com.lzzlhy.axe.launcher/ 下（与 .minecraft 同级）自动生成一个说明 txt，引导用户开启
    * 文件管理器的"显示隐藏文件"才能看到 .minecraft 里的游戏资源。
    *
    * 写-if-absent：已存在则不覆盖（不打扰用户已读/已删的本会话状态；删了下次启动会补回）。
@@ -371,7 +371,7 @@ export class GameStorage {
     try { fs.mkdirSync(amclDir, true); } catch (e) { /* exists */ }
     try { fs.statSync(hintPath); return; } catch (e) { /* 不存在，继续写 */ }
     let content =
-      '星渡 游戏数据说明\n' +
+      '斧头启动器 游戏数据说明\n' +
       '====================\n\n' +
       '你的 Minecraft 游戏数据（版本 versions / 存档 saves / 模组 mods / 资源 assets 等）\n' +
       '都保存在本文件夹下的  .minecraft  文件夹里。\n\n' +
@@ -380,8 +380,8 @@ export class GameStorage {
       '查看 / 管理这些文件的方法：\n' +
       '  打开文件管理器右上角菜单 → 开启"显示隐藏文件 / 显示隐藏项"\n' +
       '  即可看到本目录下的 .minecraft 文件夹及其中内容。\n\n' +
-      '提示：本文件夹在公共下载目录里，卸载 星渡 也不会被删除。\n' +
-      '此说明文件由 星渡 自动生成，可以删除。\n';
+      '提示：本文件夹在公共下载目录里，卸载 斧头启动器 也不会被删除。\n' +
+      '此说明文件由 斧头启动器 自动生成，可以删除。\n';
     try {
       let f = fs.openSync(hintPath, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY | fs.OpenMode.TRUNC);
       try { fs.writeSync(f.fd, content); } finally { fs.closeSync(f); }
@@ -393,7 +393,7 @@ export class GameStorage {
 
   /**
    * 在沙箱 filesDir 下（与隐藏的 .minecraft 同级）自动生成说明 txt。
-   * 当用户从文件管理器"来源"浏览到 星渡 的应用内（沙箱）目录时，能看到这份说明：
+   * 当用户从文件管理器"来源"浏览到 斧头启动器 的应用内（沙箱）目录时，能看到这份说明：
    * 解释这是沙箱目录、.minecraft 被隐藏需开启显示隐藏文件、且卸载即删。
    *
    * 写-if-absent。沙箱 filesDir 必然存在且可写，故无需权限判断。
@@ -402,9 +402,9 @@ export class GameStorage {
     let hintPath = context.filesDir + '/请开启“显示隐藏文件”查看游戏数据.txt';
     try { fs.statSync(hintPath); return; } catch (e) { /* 不存在，继续写 */ }
     let content =
-      '星渡 游戏数据说明（应用内 / 沙箱）\n' +
+      '斧头启动器 游戏数据说明（应用内 / 沙箱）\n' +
       '================================\n\n' +
-      '这是 星渡 的"沙箱内"存储目录。你的 Minecraft 游戏数据\n' +
+      '这是 斧头启动器 的"沙箱内"存储目录。你的 Minecraft 游戏数据\n' +
       '（版本 versions / 存档 saves / 模组 mods / 资源 assets 等）保存在本目录下的\n' +
       '.minecraft 文件夹里。\n\n' +
       '由于 .minecraft 以点(.)开头，文件管理器默认会把它当作"隐藏文件夹"而不显示。\n' +
@@ -412,10 +412,10 @@ export class GameStorage {
       '查看 / 管理这些文件的方法：\n' +
       '  打开文件管理器右上角菜单 → 开启"显示隐藏文件 / 显示隐藏项"\n' +
       '  即可看到本目录下的 .minecraft 文件夹及其中内容。\n\n' +
-      '注意：沙箱目录会随 星渡 卸载一并删除（不保留）。\n' +
-      '若想让游戏数据卸载不丢，请到 星渡 设置 → "游戏数据位置" 切换到 "外部"\n' +
-      '（数据会存到 下载目录 里的 星渡 文件夹，卸载不丢）。\n\n' +
-      '此说明文件由 星渡 自动生成，可以删除。\n';
+      '注意：沙箱目录会随 斧头启动器 卸载一并删除（不保留）。\n' +
+      '若想让游戏数据卸载不丢，请到 斧头启动器 设置 → "游戏数据位置" 切换到 "外部"\n' +
+      '（数据会存到 下载目录 里的 斧头启动器 文件夹，卸载不丢）。\n\n' +
+      '此说明文件由 斧头启动器 自动生成，可以删除。\n';
     try {
       let f = fs.openSync(hintPath, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY | fs.OpenMode.TRUNC);
       try { fs.writeSync(f.fd, content); } finally { fs.closeSync(f); }

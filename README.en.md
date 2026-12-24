@@ -1,14 +1,14 @@
-![Xingdu Launcher](assets/cover.svg)
+![Axe Launcher](assets/cover.svg)
 
-# Xingdu Launcher · 星渡
+# Axe Launcher · 斧头启动器
 
 [简体中文](README.md) · **English** · [Build](docs/build.md) · [Authentication](docs/account-review.md) · [Privacy](PRIVACY.md)
 
-Xingdu is an independent, open-source launcher for Minecraft: Java Edition on HarmonyOS NEXT. It manages installations, mods, Java runtimes, saves and input on phones, tablets and computers. LZZLHY maintains this project as a derivative of the [Microsoft-only AMCL public source](https://github.com/LZZLHY/amcl/tree/94acc36c1ba599ae8b604de141054e2c84f374df).
+Axe Launcher is an independent, open-source launcher for Minecraft: Java Edition on HarmonyOS NEXT phones, tablets and computers. This project, previously called Xingdu Launcher, is maintained by LZZLHY and derives from the [Microsoft-only public source of AMCL](https://github.com/LZZLHY/amcl/tree/94acc36c1ba599ae8b604de141054e2c84f374df). It has its own package, storage and Microsoft application registration.
 
 **This is not an official Minecraft product. Mojang and Microsoft have not approved it and are not affiliated with it.**
 
-> **Source preview only.** No installer has been released. Microsoft displays **AMCL Launcher**, the name of the maintainer’s existing application registration. Minecraft Services access has not been approved for this ID. Game sign-in and play are currently unavailable. Never share a sign-in code or approve an unexpected request.
+> **Source preview. No installer has been released.** When you start sign-in, check that Microsoft shows **Axe Launcher**. Never share a device code. This application has not been approved for Minecraft Services access. Game sign-in and play are currently unavailable.
 
 ## What the project includes
 
@@ -24,15 +24,15 @@ Microsoft device authorization happens in a browser. A new game requires a live 
 Clone the complete repository and open [MyApplication](MyApplication/) in DevEco Studio. The [build guide](docs/build.md) covers the toolchain, dependency preparation and unsigned package checks. For the source checks alone, use Node.js 22 and Git.
 
 ```powershell
-git -c core.longpaths=true -c core.autocrlf=false clone https://github.com/LZZLHY/xingdu-launcher.git
-Set-Location xingdu-launcher
+git -c core.longpaths=true -c core.autocrlf=false clone https://github.com/LZZLHY/axe-launcher.git
+Set-Location axe-launcher
 node tools/verify.mjs
 ```
 
-[Provenance](docs/provenance.md) · [Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Source checks](https://github.com/LZZLHY/xingdu-launcher/actions/workflows/source.yml)
+[Provenance](docs/provenance.md) · [Changes](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Source checks](https://github.com/LZZLHY/axe-launcher/actions/workflows/source.yml)
 
 ## License and contact
 
-Xingdu and the original AMCL code are licensed under [GPL-3.0-only](LICENSE). Third-party libraries and assets retain their own licenses. See [NOTICE](NOTICE) and the [third-party records](MyApplication/third-party-notices/manifest.json). The source tree includes some prebuilt native and Java libraries. It does not include the game.
+Axe and the original AMCL code are licensed under [GPL-3.0-only](LICENSE). Third-party libraries and assets retain their own licenses. See [NOTICE](NOTICE) and the [third-party records](MyApplication/third-party-notices/manifest.json). The source tree includes some prebuilt native and Java libraries. It does not include the game.
 
-Maintained by [LZZLHY](https://github.com/LZZLHY) · [Issues](https://github.com/LZZLHY/xingdu-launcher/issues) · [Email](mailto:3185300855@qq.com)
+Maintained by [LZZLHY](https://github.com/LZZLHY) · [Issues](https://github.com/LZZLHY/axe-launcher/issues) · [Email](mailto:3185300855@qq.com)

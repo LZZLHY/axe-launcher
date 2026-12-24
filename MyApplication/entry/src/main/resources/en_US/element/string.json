@@ -2,15 +2,15 @@
   "string": [
     {
       "name": "module_desc",
-      "value": "Xingdu Launcher"
+      "value": "Axe Launcher"
     },
     {
       "name": "EntryAbility_desc",
-      "value": "Xingdu Launcher"
+      "value": "Axe Launcher"
     },
     {
       "name": "EntryAbility_label",
-      "value": "Xingdu Launcher"
+      "value": "Axe Launcher"
     }
   ]
 }

@@ -57,7 +57,7 @@ export function activityShareMetadata(draft: ActivityShareDraft): LogShareMetada
   const value = (key: string): string => environment === undefined ? 'unknown (not recorded)' : environmentValue(environment, key);
   // 已记录的实际游戏版本优先于实例目录名；缺少环境记录时保留旧账本信息。
   const observedVersion: string = environment === undefined ? '' : environmentValue(environment, 'game.version');
-  return { launcher: '星渡', appVersion: m?.appVersion ?? '',
+  return { launcher: '斧头启动器', appVersion: m?.appVersion ?? '',
     mcVersion: observedVersion.length > 0 && !observedVersion.startsWith('unknown') ? observedVersion : m?.gameVersionId ?? '',
     loader: m === undefined ? '' : m.loaderType + ' ' + m.loaderVersion,
     jdk: m?.jdk ?? '', device: m?.deviceModel ?? '', osVersion: m?.osVersion ?? '',

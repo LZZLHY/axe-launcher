@@ -38,7 +38,7 @@ struct AboutPage {
   build() {
     Column() {
       ImmersiveTitleScaffold({
-        title: '关于星渡', emphasizedTitle: true, theme: this.theme, topSafeHeight: this.topSafeHeight,
+        title: '关于斧头启动器', emphasizedTitle: true, theme: this.theme, topSafeHeight: this.topSafeHeight,
         surfaceColor: this.theme.bgPrimary,
         onBack: (): void => { this.getUIContext().getRouter().back() },
         content: (): void => { this.Body_() }
@@ -50,12 +50,12 @@ struct AboutPage {
   private Body_() {
     Scroll() {
       Column({ space: 14 }) {
-        Image($r('app.media.xingdu_mark')).width(84).height(84).draggable(false)
-        Text('星渡').fontSize(30).fontWeight(FontWeight.Bold).fontColor(this.theme.textPrimary)
-        Text('Xingdu Launcher  ·  ' + APP_VERSION).fontSize(15).fontColor(this.theme.textSecondary)
+        Image($r('app.media.axe_mark')).width(84).height(84).draggable(false)
+        Text('斧头启动器').fontSize(30).fontWeight(FontWeight.Bold).fontColor(this.theme.textPrimary)
+        Text('Axe Launcher  ·  ' + APP_VERSION).fontSize(15).fontColor(this.theme.textSecondary)
         Column({ space: 12 }) {
           Text(BRAND_DISCLAIMER).fontSize(15).lineHeight(23).width('100%').fontColor(this.theme.textPrimary)
-          Text('登录时微软会显示“' + MSA_DISPLAY_NAME + '”。星渡尚未取得 Minecraft 服务访问许可。')
+          Text('登录时微软会显示“' + MSA_DISPLAY_NAME + '”。斧头启动器尚未取得 Minecraft 服务访问许可。')
             .fontSize(14).lineHeight(22).width('100%').fontColor(this.theme.textSecondary)
         }.width('100%').padding(20).borderRadius(20).backgroundColor(this.theme.bgCard)
         Button('查看 GitHub 源码').width('100%').height(48).backgroundColor(this.theme.actionPrimary)

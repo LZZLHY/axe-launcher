@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T05:43:00Z",
+  "generatedAt": "2026-12-24T08:50:55Z",
   "categories": [
     "highlight",
     "added",
@@ -13,24 +13,24 @@
     "versionName": "0.1.0-pre1",
     "versionCode": 1,
     "tag": "v0.1.0-pre1",
-    "date": "2026-12-23"
+    "date": "2026-12-24"
   },
   "releases": [
     {
       "versionName": "0.1.0-pre1",
       "versionCode": 1,
       "tag": "v0.1.0-pre1",
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "prerelease": true,
-      "url": "https://github.com/LZZLHY/xingdu-launcher",
-      "title": "星渡 · 源码预览",
-      "titleEn": "Xingdu source preview",
+      "url": "https://github.com/LZZLHY/axe-launcher",
+      "title": "斧头启动器 · 源码预览",
+      "titleEn": "Axe Launcher source preview",
       "zh": {
         "entries": [
           {
             "type": "notice",
-            "text": "星渡的首个源码版本。微软登录与每次游戏启动前的在线资格检查已接入，尚未取得 Minecraft 服务访问许可。",
-            "markdown": "星渡的首个源码版本。微软登录与每次游戏启动前的在线资格检查已接入，尚未取得 Minecraft 服务访问许可。"
+            "text": "斧头启动器已启用独立的微软应用注册。授权页应显示 Axe Launcher，启动前会在线核对账号和游戏许可。尚未取得 Minecraft 服务访问许可。",
+            "markdown": "斧头启动器已启用独立的微软应用注册。授权页应显示 Axe Launcher，启动前会在线核对账号和游戏许可。尚未取得 Minecraft 服务访问许可。"
           }
         ]
       },
@@ -38,8 +38,8 @@
         "entries": [
           {
             "type": "notice",
-            "text": "First Xingdu source preview. Each launch requires Microsoft authentication and online Java Edition ownership verification. Minecraft Services access has not been approved.",
-            "markdown": "First Xingdu source preview. Each launch requires Microsoft authentication and online Java Edition ownership verification. Minecraft Services access has not been approved."
+            "text": "Axe Launcher has a dedicated Microsoft registration. Check for Axe Launcher on the consent page. Each game requires online verification of the account and license. Minecraft Services access has not been approved.",
+            "markdown": "Axe Launcher has a dedicated Microsoft registration. Check for Axe Launcher on the consent page. Each game requires online verification of the account and license. Minecraft Services access has not been approved."
           }
         ]
       }

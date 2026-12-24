@@ -318,7 +318,7 @@ async function loadRemoteImage_(url: string, maxEdgePx: number,
       maxLimit: maxBytes,
       connectTimeout: 12000,
       readTimeout: 12000,
-      header: { 'User-Agent': 'Xingdu/0.1.0 (https://github.com/LZZLHY/xingdu-launcher)' } as Record<string, string>,
+      header: { 'User-Agent': 'AxeLauncher/0.1.0 (https://github.com/LZZLHY/axe-launcher)' } as Record<string, string>,
     });
     if (!need()) return null;
     if (response.responseCode === 200 && response.result instanceof ArrayBuffer) {

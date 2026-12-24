@@ -1070,7 +1070,7 @@ export class PreferenceManager {
 
   /**
    * 游戏数据位置。兼容 getter 的缺省是旧版沙箱；新安装的首选由 GameStorage 准备并耐久确认。
-   * external = 公共 Download/com.lzzlhy.xingdu.launcher/.minecraft（文件管理器显示为 AMCL），卸载应用后数据仍保留
+   * external = 公共 Download/com.lzzlhy.axe.launcher/.minecraft（文件管理器显示为 AMCL），卸载应用后数据仍保留
    * （需 Phase 0 探针确认设备支持）。
    * 切换是带权限申请 + 可选迁移的独立动作，故不进 loadAll/saveAll 批量快照，避免被批量覆盖。
    */
@@ -1100,7 +1100,7 @@ export class PreferenceManager {
   }
 
   /**
-   * 手机端「外部存储」学到的公共应用目录（…/Download/com.lzzlhy.xingdu.launcher）。'' = 尚未学到。
+   * 手机端「外部存储」学到的公共应用目录（…/Download/com.lzzlhy.axe.launcher）。'' = 尚未学到。
    *
    * 手机上 Environment.getUserDownloadDir() 报 801，无法凭空构造 Download 路径；首次启用外部
    * 时用 DocumentViewPicker DOWNLOAD 模式（无弹窗）「学」一次该路径并落盘，之后冷启动直接读回

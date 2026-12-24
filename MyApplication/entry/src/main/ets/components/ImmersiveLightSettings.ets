@@ -121,7 +121,7 @@ export struct ImmersiveLightSettings {
   @Builder
   private LightGroupContent_() {
     SettingsToggleRow({
-      title: '启用沉浸光感', description: '仅调整 星渡 的导航栏和图标按钮',
+      title: '启用沉浸光感', description: '仅调整 斧头启动器 的导航栏和图标按钮',
       value: this.preferences.enabled, actionEnabled: !this.saving, theme: this.theme,
       controlId: 'immersive-light-master', onChange: (enabled: boolean): void => { this.requestEnabled_(enabled); }
     });

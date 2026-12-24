@@ -157,8 +157,8 @@ class ExternalControlReader {
     if (flag(raw['isSwipeable']) && !item.dragLook && item.trigger==='press') item.swipeGroup='foreign'
     const opacity: number = number(raw['opacity'],.6)
     item.style={ opacity:clamp(opacity,.1,1),cornerRadius:clamp(number(raw['cornerRadius'],12)/100,0,1) }
-    if (opacity<.1 || opacity>1) this.note('控件透明度已限制在星渡支持范围内')
-    if (raw['bgColor']!==undefined || raw['strokeColor']!==undefined) this.note('源平台配色和边框未全部保留，使用星渡默认样式')
+    if (opacity<.1 || opacity>1) this.note('控件透明度已限制在斧头启动器支持范围内')
+    if (raw['bgColor']!==undefined || raw['strokeColor']!==undefined) this.note('源平台配色和边框未全部保留，使用斧头启动器默认样式')
     return item
   }
 
@@ -170,7 +170,7 @@ class ExternalControlReader {
     if (special===-1 || special===-2 || special===-9) {
       item.systemAction=special===-1 ? 'input' : (special===-2 ? 'visibility' : 'edit')
       item.keyOrMouse=special===-1 ? 84 : 0; item.dragLook=false; item.swipeGroup=undefined
-      item.trigger='press'; this.note('启动器功能键转换为星渡输入、显示或布局设置功能')
+      item.trigger='press'; this.note('启动器功能键转换为斧头启动器输入、显示或布局设置功能')
     } else if (special===-5) {
       this.touch.menuMode='touchpad'; this.skip('虚拟鼠标切换键改为方案的触摸板模式，请在触控设置切换'); return undefined
     } else if (special===-7 || special===-8) {
@@ -193,11 +193,11 @@ class ExternalControlReader {
     }
     this.joystickSeen=true; item.type=ControlType.JOYSTICK; item.keyOrMouse=0; item.keys=[]
     item.dragLook=false; item.swipeGroup=undefined; item.grabbedOnly=true; item.menuOnly=false
-    this.note('摇杆按星渡半径与菜单策略转换，需复核死区和锁定手感')
+    this.note('摇杆按斧头启动器半径与菜单策略转换，需复核死区和锁定手感')
     if (format==='pojav') {
       this.touch.joystickCenter=flag(raw['absolute'],true) ? 'fixed' : 'floating'
       this.touch.joystickAutoWalk=flag(raw['forwardLock']); this.deadZone=.35
-      if (this.touch.joystickAutoWalk) this.note('前进锁字段保留，但星渡已停用自动前进；运行时抬手停止移动')
+      if (this.touch.joystickAutoWalk) this.note('前进锁字段保留，但斧头启动器已停用自动前进；运行时抬手停止移动')
     } else if (format==='fcl') {
       const event = object(raw['event'])
       this.touch.joystickCenter=string(event['followOption'],'CENTER_FOLLOW')==='FIXED' ? 'fixed' : 'floating'
@@ -269,14 +269,14 @@ class ExternalControlReader {
         if (child!==undefined) { child.swipeGroup=undefined; item.children.push(child) }
       }
       if (item.children.length>0) this.controls.push(item)
-      this.note('抽屉展开方向转换为星渡环形菜单')
+      this.note('抽屉展开方向转换为斧头启动器环形菜单')
     }
   }
 
   readFcl(root: ForeignObject): void {
     if (number(root['controllerVersion'],-1) !== 21) throw new Error('尚未验证该 FCL controllerVersion；当前只接受版本 21')
     const sourceGroups: Object[] = array(root['viewGroups'])
-    if (sourceGroups.length + 1 > MAX_CONTROL_GROUPS) throw new Error('触控组超过容量（包含 星渡 默认组）')
+    if (sourceGroups.length + 1 > MAX_CONTROL_GROUPS) throw new Error('触控组超过容量（包含 斧头启动器 默认组）')
     let total: number = 0
     for (const value of sourceGroups) {
       const data = object(object(value)['viewData'])
@@ -297,7 +297,7 @@ class ExternalControlReader {
       this.groups.push({ id:id, name:name.substring(0,64), initialVisible:visibility === 'VISIBLE' })
       if (name.length > 64) this.note('过长组名已缩短，组引用仍按稳定ID保存')
     }
-    this.note('组关系与四阶段事件保留；样式使用星渡默认，几何固化为导入视口')
+    this.note('组关系与四阶段事件保留；样式使用斧头启动器默认，几何固化为导入视口')
     this.note('FCL手势：长按400ms、单击不超过100ms、相邻点击间隔小于400ms；连滑限同一触控组')
     this.note('多阶段按钮按触摸手势执行；键盘或无障碍激活请配置单阶段入口')
     this.note('Cancel只取消；重复toggle按奇偶执行，与FCL首次懒加载时序有意不同')
@@ -407,7 +407,7 @@ class ExternalControlReader {
       }
     }
     this.review.profile=validateAndNormalizeLayout(profile)
-    if (this.review.profile===null) this.review.reason='转换结果超出星渡布局边界，已拒绝整份导入'
+    if (this.review.profile===null) this.review.reason='转换结果超出斧头启动器布局边界，已拒绝整份导入'
     this.warnings.forEach((count: number,message: string): void => { this.review.warnings.push(message+'（'+count.toString()+'项）') })
     return this.review
   }

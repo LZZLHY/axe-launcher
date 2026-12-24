@@ -594,7 +594,7 @@ struct LayoutListPage {
         utd: 'general.json',
         uri: uri,
         title: name,
-        label: '星渡 按键布局方案'
+        label: '斧头启动器 按键布局方案'
       }
       const data = new systemShare.SharedData(record)
       const controller = new systemShare.ShareController(data)

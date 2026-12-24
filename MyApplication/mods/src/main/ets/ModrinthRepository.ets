@@ -91,7 +91,7 @@ export class ModrinthRepository implements IRemoteModRepository {
    * @param downloadManager     复用现有单例（带 CA bundle / 多源 fallback）
    * @param cacheStore          复用现有 MetadataCacheStore（TTL + ETag/304）
    * @param sourceModeProvider  每次请求前调用，返回当前偏好（便于运行期热切）
-   * @param userAgent           符合 Modrinth 规范：`Xingdu/0.1.0 (https://github.com/<repo>)`
+   * @param userAgent           符合 Modrinth 规范：`AxeLauncher/0.1.0 (https://github.com/<repo>)`
    * @param cacheEnabledProvider 可选：返回 false 时所有 cachedFetch 退化为无缓存 fetchText
    *                             （用户在 SettingsTab 关掉 cacheRemoteMeta 时生效）
    */

@@ -1,6 +1,6 @@
 # 第三方组件和资源说明
 
-[星渡工程](../README.md) · [第三方许可正文](../third-party-notices/README.md)
+[斧头启动器工程](../README.md) · [第三方许可正文](../third-party-notices/README.md)
 
 下表按公开工程中的位置列出主要依赖入口。它用于查找来源、版本、适配材料与构建配方；完整的文件身份还应结合 [deps.lock](../deps.lock)、Git 子模块指针、组件内的 sources.json 和产物清单核对。
 
@@ -24,8 +24,8 @@
 
 ## 许可和署名
 
-星渡和上游 AMCL 自有代码采用 [GNU GPL-3.0-only](../LICENSE)。第三方库、头文件、补丁、JAR、SO、运行环境和资源保留各自版权及许可。见 [NOTICE](../NOTICE)、[许可清单](../third-party-notices/manifest.json)和各组件目录中的原始声明。历史 HDC 许可留作出处记录，星渡不编译、打包或调用该安装工具。
+斧头启动器和上游 AMCL 自有代码采用 [GNU GPL-3.0-only](../LICENSE)。第三方库、头文件、补丁、JAR、SO、运行环境和资源保留各自版权及许可。见 [NOTICE](../NOTICE)、[许可清单](../third-party-notices/manifest.json)和各组件目录中的原始声明。历史 HDC 许可留作出处记录，斧头启动器不编译、打包或调用该安装工具。
 
-Minecraft、Fabric、Forge、NeoForge、LWJGL、OpenAL Soft、SDL3、MobileGlues、MobileGL、HarmonyOS 及相关名称和商标归各自权利人所有。星渡是独立的第三方项目。
+Minecraft、Fabric、Forge、NeoForge、LWJGL、OpenAL Soft、SDL3、MobileGlues、MobileGL、HarmonyOS 及相关名称和商标归各自权利人所有。斧头启动器是独立的第三方项目。
 
 The [license inventory](../third-party-notices/manifest.json) records upstream revisions, paths and file hashes. It supplements component licenses and copyright headers. It does not certify redistribution rights for every historical binary or resource.

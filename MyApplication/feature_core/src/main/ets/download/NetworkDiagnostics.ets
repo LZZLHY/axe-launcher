@@ -75,7 +75,7 @@ export interface NetworkReport {
 // ============================================================
 
 const URL_BAIDU = 'https://www.baidu.com/';
-const URL_PROJECT = 'https://github.com/LZZLHY/xingdu-launcher';
+const URL_PROJECT = 'https://github.com/LZZLHY/axe-launcher';
 const URL_MOJANG = 'https://piston-meta.mojang.com/mc/game/version_manifest_v2.json';
 const URL_JDK_MIRROR = 'https://raw.githubusercontent.com/LZZLHY/mc-ohos-resources/main/README.md';
 const URL_GITHUB = 'https://raw.githubusercontent.com/LZZLHY/mc-ohos-resources/main/README.md';
@@ -225,14 +225,14 @@ async function runNetworkDiagnosticsOwned_(): Promise<NetworkReport> {
   let tasks: Promise<NetworkProbe>[] = [];
   tasks.push(probeBaseline());
   if (caReady) {
-    tasks.push(probeSource('amcl', '星渡项目仓库', URL_PROJECT, false));
+    tasks.push(probeSource('amcl', '斧头启动器项目仓库', URL_PROJECT, false));
     tasks.push(probeSource('mojang', 'Minecraft 版本源 (Mojang)', URL_MOJANG, true, rangeHeader));
     tasks.push(probeSource('jdk', 'Java 运行环境发布仓', URL_JDK_MIRROR, true));
     tasks.push(probeSource('github', 'GitHub 直连', URL_GITHUB, false));
     tasks.push(probeSource('mcim', '模组源 (MCIM)', URL_MCIM, true));
   } else {
     // CA 没就绪，引擎探测必失败，全部标记跳过
-    probes.push(skipped('amcl', '星渡项目仓库'));
+    probes.push(skipped('amcl', '斧头启动器项目仓库'));
     probes.push(skipped('mojang', 'Minecraft 版本源 (Mojang)'));
     probes.push(skipped('jdk', 'Java 运行环境发布仓'));
     probes.push(skipped('github', 'GitHub 直连'));
@@ -278,7 +278,7 @@ function buildReport(systemOnline: boolean, caReady: boolean, probes: NetworkPro
     verdict = NetworkVerdict.CA_NOT_READY;
     title = '安全证书未就绪';
     summary = '应用的 HTTPS 安全证书（CA）尚未初始化，所有联网下载都会失败。这通常是启动异常导致，重启应用即可恢复。';
-    suggestions = ['完全关闭 星渡 后台后重新打开', '若仍不行，请通过「设置 → 关于」反馈日志'];
+    suggestions = ['完全关闭 斧头启动器 后台后重新打开', '若仍不行，请通过「设置 → 关于」反馈日志'];
   } else if (!baselineOk && !serviceOk && sourceOk === 0) {
     verdict = NetworkVerdict.NO_INTERNET;
     title = '无法访问互联网';
@@ -287,7 +287,7 @@ function buildReport(systemOnline: boolean, caReady: boolean, probes: NetworkPro
   } else if (sourceOk === 0) {
     verdict = NetworkVerdict.DOWNLOAD_BLOCKED;
     title = '能上网，但连不上下载服务器';
-    summary = '设备可以访问公网，但 星渡 需要的下载服务器（Minecraft 版本源 / Java 运行环境 / 模组源）全部无法连接。常见于公司网、校园网、审核测试网等只放行白名单域名的受限网络。';
+    summary = '设备可以访问公网，但 斧头启动器 需要的下载服务器（Minecraft 版本源 / Java 运行环境 / 模组源）全部无法连接。常见于公司网、校园网、审核测试网等只放行白名单域名的受限网络。';
     suggestions = ['切换到无限制的家用 WiFi 或个人热点后重试', '关闭 VPN / 代理 / 网络防火墙', '若在受管控网络（公司/学校/机房），请联系网络管理员放行相关域名'];
   } else if (sourceOk < sourceTotal) {
     verdict = NetworkVerdict.PARTIAL;
@@ -304,7 +304,7 @@ function buildReport(systemOnline: boolean, caReady: boolean, probes: NetworkPro
   } else {
     verdict = NetworkVerdict.OK;
     title = '网络环境正常';
-    summary = '本次检测的下载端点均可达。' + (serviceOk ? '' : '星渡项目仓库健康检查未通过。')
+    summary = '本次检测的下载端点均可达。' + (serviceOk ? '' : '斧头启动器项目仓库健康检查未通过。')
       + (baselineOk ? '' : '基础公网检测未通过。');
     suggestions = [];
   }

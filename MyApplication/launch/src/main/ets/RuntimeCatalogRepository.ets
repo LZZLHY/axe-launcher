@@ -189,7 +189,7 @@ export class RuntimeCatalogRepository {
       const ids = runtimeRecommendationIds(r); if (ids.length === 0) continue;
       const newest = c.builds.find((b: RuntimeBuild): boolean => b.id === ids[0] && b.status === 'available');
       if (newest !== undefined && runtimeHostProtocols().indexOf(runtimeRequiredHost(c,newest)) < 0) {
-        return '有新 JDK 构建，需要先更新 星渡（宿主协议 ' + runtimeRequiredHost(c,newest).toString() + '）；保留当前运行时和兼容下载';
+        return '有新 JDK 构建，需要先更新 斧头启动器（宿主协议 ' + runtimeRequiredHost(c,newest).toString() + '）；保留当前运行时和兼容下载';
       }
       if (newest !== undefined && runtimeBuildForHost(c,r,runtimeHostProtocols(),runtimeRequiredCapabilities()) === undefined) {
         return '当前JDK通道尚未提供本应用所需的兼容修复包，请刷新目录后重试；不会重复下载不兼容旧包';

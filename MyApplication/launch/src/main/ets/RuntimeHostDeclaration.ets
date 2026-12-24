@@ -56,7 +56,7 @@ export function validateRuntimeForHost(root: string, protocols: number[], requir
     }
     for (const required of requirements) {
       if (frozenRequirement > 0 && required !== frozenRequirement) return 'JDK包内宿主声明与冻结目录不一致';
-      if (protocols.indexOf(required) < 0) return '此JDK与目标星渡不兼容，请先使用支持它的星渡版本；未安装或启动此JDK';
+      if (protocols.indexOf(required) < 0) return '此JDK与目标斧头启动器不兼容，请先使用支持它的斧头启动器版本；未安装或启动此JDK';
     }
     const missing = missingRuntimeCapability(requiredCapabilities, capabilities);
     if (missing !== '') return runtimeCapabilityRepairReason(missing);

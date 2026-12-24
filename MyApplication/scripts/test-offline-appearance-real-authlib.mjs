@@ -19,14 +19,14 @@ assert.doesNotMatch(read('entry/src/main/ets/components/AddAccountSheet.ets'),/W
 const catalog=JSON.parse(read('config/launcher-skill/account-layout.json'));
 assert.deepEqual(catalog.find(x=>x.name==='beginPlayerLogin').args[0].enum,['microsoft']);
 assert.equal(catalog.some(x=>x.domain==='offlineAppearance'||['addOfflinePlayer','choosePlayerRole','readPlayerRoles'].includes(x.name)),false);
-// 星渡没有设备 QA 控制面；重新加入旧动作清单或打包旧动作都必须阻止交付。
+// 斧头启动器没有设备 QA 控制面；重新加入旧动作清单或打包旧动作都必须阻止交付。
 assert.equal(fs.existsSync(path.join(repo,'qa/contracts/actions.json')),false);
 assert.doesNotMatch(read('entry/src/main/ets/entryability/EntryAbility.ets'),/accounts\.addOffline|addOfflinePlayer/);
 if(process.argv.includes('--hap')){
   const i=process.argv.indexOf('--hap');
   assert.ok(process.argv[i+1]);
   const out=spawnSync(process.env.AMCL_PYTHON||'python',['-B','-c',
-    "import zipfile,sys; z=zipfile.ZipFile(sys.argv[1]); assert any(x.endswith('modules.abc') for x in z.namelist()); assert all('authlib-injector' not in x.lower() for x in z.namelist()); assert z.testzip() is None; abc=b''.join(z.read(x) for x in z.namelist() if x.endswith('.abc')); assert all(x in abc for x in [b'51d114e8-f13f-4442-a4d0-f6b8a15dbd3b',b'api.minecraftservices.com/entitlements/mcstore',b'verifyForLaunch',b'consumeLaunch']); assert not any(x in abc for x in [b'2d7924e2-a949-4c00-88e1-bcb612b42745',b'accounts.addOffline',b'addOfflinePlayer',b'OfflineAppearanceServer',b'authlib-injector.jar',b'skinSiteForm',b'Edg/130.0',b'setAuthlibInjector',b'authPassword',b'littleskin.cn'])",
+    "import zipfile,sys; z=zipfile.ZipFile(sys.argv[1]); assert any(x.endswith('modules.abc') for x in z.namelist()); assert all('authlib-injector' not in x.lower() for x in z.namelist()); assert z.testzip() is None; abc=b''.join(z.read(x) for x in z.namelist() if x.endswith('.abc')); assert all(x in abc for x in [b'f6bcb18b-a417-4676-8eac-cf4d513ad5f3',b'api.minecraftservices.com/entitlements/mcstore',b'verifyForLaunch',b'consumeLaunch']); assert not any(x in abc for x in [b'51d114e8-f13f-',b'2d7924e2-a949-4c00-88e1-bcb612b42745',b'accounts.addOffline',b'addOfflinePlayer',b'OfflineAppearanceServer',b'authlib-injector.jar',b'skinSiteForm',b'Edg/130.0',b'setAuthlibInjector',b'authPassword',b'littleskin.cn'])",
     path.resolve(process.argv[i+1])],{encoding:'utf8'});
   assert.equal(out.status,0,out.error?.message||out.stderr);
 }

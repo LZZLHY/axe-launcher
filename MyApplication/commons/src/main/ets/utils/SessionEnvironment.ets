@@ -158,7 +158,7 @@ export function environmentValue(environment: SessionEnvironment, key: string): 
 
 /** 用于小型主诊断概览；详细 JVM 参数仍在完整环境附件中，不挤占 AI 的基础事实。 */
 export function sessionEnvironmentSummary(environment: SessionEnvironment): string {
-  const lines: string[] = ['Xingdu session environment (schema 1)', 'activityId=' + environment.activityId];
+  const lines: string[] = ['Axe session environment (schema 1)', 'activityId=' + environment.activityId];
   // 初始概览只包含确定的基础集合，值限制为短文本；完整事实/参数在环境附件中保留。
   const essentials: string[] = ['launcher.name', 'launcher.version', 'launcher.versionCode', 'launcher.product',
     'host.os', 'host.osVersion', 'host.api', 'host.device', 'host.abi', 'cpu.model', 'cpu.cores',

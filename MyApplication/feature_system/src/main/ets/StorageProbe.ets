@@ -1,7 +1,7 @@
 /**
  * StorageProbe.ets — 沙箱外存储可行性探针（Phase 0 决策门）
  *
- * 目的：在真机上判定"把 .minecraft 放到公共 Download/com.lzzlhy.xingdu.launcher 并让 MC 的 JVM 直接跑在那里"
+ * 目的：在真机上判定"把 .minecraft 放到公共 Download/com.lzzlhy.axe.launcher 并让 MC 的 JVM 直接跑在那里"
  * 是否可行。鸿蒙 NEXT 的铁律是 native 代码只能 POSIX open() 沙箱路径,公共目录需授权 +
  * 沙箱映射路径,且 READ_WRITE_DOWNLOAD_DIRECTORY 官方注明"仅 2in1/PC 稳定支持"。所以只能实测。
  *
@@ -44,7 +44,7 @@ export async function runStorageProbe(context: common.UIAbilityContext): Promise
   let lines: string[] = [];
   const add = (s: string): void => { lines.push(s); };
 
-  add('=== 星渡 沙箱外存储探针 (Phase 0) ===');
+  add('=== 斧头启动器 沙箱外存储探针 (Phase 0) ===');
 
   // 1. 申请权限
   let granted = false;
@@ -76,7 +76,7 @@ export async function runStorageProbe(context: common.UIAbilityContext): Promise
   }
 
   // 与 GameStorage.EXTERNAL_FOLDER 保持一致：用包名文件夹（避免在 Download 留下游离的 AMCL 目录）
-  let amclDir = downloadDir + '/com.lzzlhy.xingdu.launcher';
+  let amclDir = downloadDir + '/com.lzzlhy.axe.launcher';
   let probeDir = amclDir + '/.probe';
 
   // 3a. ArkTS fileIo 写测试

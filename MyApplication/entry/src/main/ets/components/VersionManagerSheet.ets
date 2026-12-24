@@ -93,7 +93,7 @@ export struct VersionManagerSheet {
   @Prop orphanVersionDirs: string[] = []
   @Prop @Watch('onDetailSourceChanged_') versionIsolation: boolean = true
   /**
-   * 当前 .minecraft 是否位于「沙箱外」（外部 Download/com.lzzlhy.xingdu.launcher）。
+   * 当前 .minecraft 是否位于「沙箱外」（外部 Download/com.lzzlhy.axe.launcher）。
    * 由父级 Index 传入（= storageLocation === EXTERNAL）。
    * 当前未配置沙箱目录捐献，系统文件管理入口仅在外部存储时显示。
    */

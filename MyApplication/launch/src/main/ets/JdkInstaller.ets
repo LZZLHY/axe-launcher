@@ -278,7 +278,7 @@ export class JdkInstaller {
   private validateInputs(): string {
     const info = this.config_;
     const required = info.build?.requiredHostProtocol ?? info.runtime?.loaderProtocol;
-    if (required !== undefined && runtimeHostProtocols().indexOf(required) < 0) return '此JDK需要更新的星渡版本';
+    if (required !== undefined && runtimeHostProtocols().indexOf(required) < 0) return '此JDK需要更新的斧头启动器版本';
     if (!isJdkSlotVersion(this.version_)) return 'JDK version 不是有效数字槽位';
     if (safeBaseName(info.tag).length === 0) return 'JDK tag 不是安全路径段';
     if (safeBaseName(info.dataFile).length === 0) return 'JDK asset 文件名不安全';

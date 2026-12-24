@@ -20,7 +20,7 @@ export interface CrashLogUploadInput {
   kind?: string;
 }
 
-/** 星渡没有作者日志接收端。避免从设备信息构造可跟踪的身份。 */
+/** 斧头启动器没有作者日志接收端。避免从设备信息构造可跟踪的身份。 */
 export async function uploadCrashLog(_input: CrashLogUploadInput): Promise<CrashLogUploadResult> {
   return { ok: false, duplicate: false, id: '', error: '本构建不上传日志' };
 }

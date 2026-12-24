@@ -264,7 +264,7 @@ export class UpdateChecker {
   static async checkForUpdate(_urls: string[] = [], _product: string = 'default',
     _channel: string = 'stable', _developerExit: boolean = false): Promise<UpdateCheckResult> {
     return { ok: false, hasUpdate: false, current: UpdateChecker.currentVersionCode(),
-      manifest: null, error: '星渡未启用在线安装服务' };
+      manifest: null, error: '斧头启动器未启用在线安装服务' };
   }
 }
 export interface InstalledUpdateIdentity { name:string; code:number; }

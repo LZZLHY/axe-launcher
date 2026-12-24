@@ -27,7 +27,7 @@ export function runtimeBootstrapIssues(buffer,metadata,app){
   }catch(error){return['HAP stable runtime bootstrap is not publication-ready: '+error.message];}
 }
 
-// 星渡只提供独立的通用产品。源码和 HAP 均禁止安装器、开发探针与云端推广页面。
+// 斧头启动器只提供独立的通用产品。源码和 HAP 均禁止安装器、开发探针与云端推广页面。
 export function evaluateProductPages(pages, name) {
   const issues = [];
   if (!Array.isArray(pages) || pages.some(p => typeof p !== 'string')) return ['Invalid page manifest'];
@@ -37,7 +37,7 @@ export function evaluateProductPages(pages, name) {
 }
 export function evaluateProductRegistry(registry) {
   const issues = [];
-  if (registry.schemaVersion !== 1 || !equal(Object.keys(registry.products), ['default'])) issues.push('Xingdu requires a single product');
+  if (registry.schemaVersion !== 1 || !equal(Object.keys(registry.products), ['default'])) issues.push('Axe requires a single product');
   const p = productDefinition('default', registry);
   if (p.family !== 'universal' || !equal(p.deviceTypes,['phone','tablet','2in1']) ||
       !p.touchControls || !p.desktopFrontend || !p.legacyCompatibility || !p.runtimeRawMouse ||
@@ -54,7 +54,7 @@ export function evaluateProductHap(buffer, name, publishing = false) {
   const metadata = JSON.parse(readUniqueZipEntry(buffer, 'resources/rawfile/product-profile.json').toString('utf8'));
   const { schemaVersion, build, sourceRevision, releaseKind, runtimeHostProtocols, runtimePlanProtocol, runtimeCatalogProtocol, runtimeRequiredCapabilities, runtimeRequiredMajors, ...observed } = metadata;
   const issues = auditGraphicsManifest(buffer, name);
-  if (module.app.bundleName !== 'com.lzzlhy.xingdu.launcher') issues.push('Wrong application identity');
+  if (module.app.bundleName !== 'com.lzzlhy.axe.launcher') issues.push('Wrong application identity');
   if (module.module.skillProfiles?.length || module.module.abilities?.some(a=>a.name==='GameAbility' && a.exported!==false)) issues.push('Unexpected externally callable launch surface');
   try { validateRuntimeHostMetadata(metadata, module.app.versionName); }
   catch (error) { issues.push(error.message); }
@@ -90,7 +90,7 @@ export function checkProductSources(root = PRODUCT_ROOT) {
   const registry = readProductRegistry(root);
   const issues = evaluateProductRegistry(registry);
   const appIdentity = parseJson5(readFileSync(resolve(root,'AppScope/app.json5'),'utf8')).app;
-  if (appIdentity.bundleName !== 'com.lzzlhy.xingdu.launcher') issues.push('Expected the Xingdu bundle');
+  if (appIdentity.bundleName !== 'com.lzzlhy.axe.launcher') issues.push('Expected the Axe bundle');
   const entry = parseJson5(readFileSync(resolve(root,'entry/src/main/module.json5'),'utf8')).module;
   if (entry.skillProfiles?.length || entry.abilities.find(a=>a.name==='GameAbility')?.exported!==false) issues.push('Invalid game handoff');
 

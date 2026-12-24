@@ -133,7 +133,7 @@ export struct AddAccountSheet {
       else if (error instanceof MinecraftAuthError) {
         if (error.stage === 'license' && error.code === 'not_premium') message = '此账户没有有效的 Minecraft Java 版游戏许可。';
         else if (error.stage === 'profile' && error.httpStatus === 404) message = '请在 Minecraft 官网确认 Java 版玩家档案。';
-        else if (error.stage === 'bearer' && error.httpStatus === 403) message = 'Minecraft 服务拒绝了此应用的请求（403）。星渡尚未获准接入，请勿重复授权。';
+        else if (error.stage === 'bearer' && error.httpStatus === 403) message = 'Minecraft 服务拒绝了此应用的请求（403）。斧头启动器尚未获准接入，请勿重复授权。';
         else message = '无法验证 Minecraft 游戏许可或档案，请稍后重试。';
       }
       this.finish_('failed', message);
@@ -168,7 +168,7 @@ export struct AddAccountSheet {
         if (!this.busy) {
           this.MicrosoftHero()
           Text(hasMicrosoftClient()
-            ? '星渡使用同一维护者名下的微软注册，授权页显示“' + MSA_DISPLAY_NAME + '”。本项目尚未获准接入 Minecraft 服务。启动前必须联网核验 Java 版游戏许可。'
+            ? '请核对微软授权页上的应用名称为“' + MSA_DISPLAY_NAME + '”。本项目尚未获准接入 Minecraft 服务。每次启动都要联网验证 Java 版游戏许可。'
             : '此构建尚未配置微软应用 ID，授权和启动均已关闭。')
             .fontSize(15).fontColor(this.theme.textSecondary).width('100%')
         } else {
@@ -195,7 +195,7 @@ export struct AddAccountSheet {
         if (this.errorMsg.length > 0) {
           Text(this.errorMsg).fontSize(15).fontColor(this.theme.warningText).width('100%')
         }
-        Text('星渡是独立的第三方启动器，未经 Mojang 或 Microsoft 批准，与其无关联。')
+        Text('斧头启动器是独立的第三方启动器，未经 Mojang 或 Microsoft 批准，与其无关联。')
           .fontSize(13).fontColor(this.theme.textSecondary).width('100%')
       }.width('100%').padding({ left: 20, right: 20, top: 12, bottom: 24 + this.bottomSafeHeight })
     }.layoutWeight(1).width('100%').align(Alignment.Top)
@@ -206,7 +206,7 @@ export struct AddAccountSheet {
     Column({ space: 14 }) {
       // 上半：logo + 标题 + 描述
       Row({ space: 12 }) {
-        Image($r('app.media.xingdu_mark'))
+        Image($r('app.media.axe_mark'))
           .width(48).height(48).borderRadius(13).objectFit(ImageFit.Contain)
         Column({ space: 4 }) {
           Row({ space: 8 }) {

@@ -39,7 +39,7 @@ export interface FabricApiSelection {
 export function fabricApiRepository(source: () => string, cache: () => boolean): ModrinthRepository {
   return new ModrinthRepository(DownloadManager.instance(), getMetadataCacheStore(),
     () => resolveModrinthSourcePreference(source(), getModrinthSourceMode(), getRelayClient().isEnabled()),
-    'Xingdu/0.1.0 (https://github.com/LZZLHY/xingdu-launcher)', cache);
+    'AxeLauncher/0.1.0 (https://github.com/LZZLHY/axe-launcher)', cache);
 }
 /** 图标与安装资格分开读取。项目图片获取失败仍使用统一的任务默认图标。 */
 export async function loadFabricApiIcon(repo: ModrinthRepository): Promise<string> {

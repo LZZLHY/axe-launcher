@@ -20,7 +20,7 @@ export function enrichSessionEnvironment(context: common.UIAbilityContext, activ
     version = info.versionName; versionCode = String(info.versionCode);
   } catch (e) { /* 真实安装信息不可得时保留明确未知。 */ }
   const facts: SessionEnvironmentFact[] = [
-    sessionEnvironmentFact('launcher.name', 'Xingdu Launcher', 'application'),
+    sessionEnvironmentFact('launcher.name', 'Axe Launcher', 'application'),
     sessionEnvironmentFact('launcher.version', version, 'bundleManager'),
     sessionEnvironmentFact('launcher.versionCode', versionCode, 'bundleManager'),
     sessionEnvironmentFact('launcher.product', identity.product, 'ProductBuildProfile'),

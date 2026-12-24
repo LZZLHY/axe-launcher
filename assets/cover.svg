@@ -1,33 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" role="img" aria-labelledby="title detail">
-<title id="title">星渡 · Xingdu Launcher</title>
-<desc id="detail">A mint sailboat follows a golden star across quiet blue waves.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" role="img" aria-labelledby="title desc">
+<title id="title">Axe Launcher · 斧头启动器</title>
+<desc id="desc">An orange-handled steel hatchet against a pine forest and sunlit mountain ridges.</desc>
 <defs>
-  <linearGradient id="sky" x2="1" y2="0.6"><stop stop-color="#07182F"/><stop offset="0.65" stop-color="#0D304C"/><stop offset="1" stop-color="#194966"/></linearGradient>
-  <linearGradient id="wake" x2=".8" y2=".3"><stop stop-color="#0C1C37"/><stop offset="1" stop-color="#185873"/></linearGradient>
-  <radialGradient id="glow"><stop stop-color="#78E6CF" stop-opacity=".13"/><stop offset="1" stop-color="#4DCDCA" stop-opacity="0"/></radialGradient>
-  <clipPath id="clip"><rect width="1280" height="320" rx="24"/></clipPath>
+ <linearGradient id="sky" x2="1" y2="0.2"><stop stop-color="#08272A"/><stop offset=".53" stop-color="#103638"/><stop offset="1" stop-color="#2B5553"/></linearGradient>
+ <clipPath id="edge"><rect width="1280" height="320" rx="22"/></clipPath>
 </defs>
-<g clip-path="url(#clip)">
-<path fill="url(#sky)" d="M0 0H1280V320H0Z"/>
-<ellipse cx="1010" cy="154" rx="420" ry="280" fill="url(#glow)"/>
-<path d="M-20 268 Q195 240 440 275 T890 242 T1330 222 V334 H-20Z" fill="#194461"/>
-<path d="M-20 279 Q330 254 500 289 T954 261 T1340 243 V340 H-20Z" fill="url(#wake)"/>
-<path d="M-10 299 C170 265 409 306 585 304 S900 267 1038 277 S1197 260 1300 275 V340 H-10Z" fill="#081B35"/>
-<g fill="none" stroke="#63B0C9" stroke-opacity=".5">
-  <path d="M666 255C793 244 851 225 930 232M1024 266Q1101 281 1180 251M1074 294L1175 291M740 288L773 283M1190 214L1256 207"/>
-  <path d="M736 111L813 80L874 118L943 68" stroke-dasharray="3 7"/>
+<g clip-path="url(#edge)">
+<rect width="1280" height="320" fill="url(#sky)"/>
+<circle cx="1069" cy="157" r="233" fill="none" stroke="#537875" stroke-width="1" opacity=".43"/>
+<circle cx="1069" cy="157" r="197" fill="none" stroke="#537875" stroke-width="1" opacity=".58"/>
+<circle cx="1069" cy="157" r="150" fill="#204947"/>
+<path d="M0 282 L138 263 L255 258 L414 270 L527 249 L600 234 L732 176 L769 180 L873 122 L978 159 L1072 120 L1164 164 L1280 98 L1280 320 L0 320Z" fill="#34625C" opacity=".78"/>
+<path d="M0 285 L256 278 L414 292 L609 253 L695 261 L811 205 L880 183 L940 204 L1068 228 L1191 158 L1280 168 V320 H0Z" fill="#1A4B47"/>
+<path d="M0 306 Q260 279 443 305 L644 277 L742 282 L899 235 L988 253 L1101 281 L1280 208 V320 H0Z" fill="#0F3232"/>
+<g fill="#0A2427">
+<path transform="translate(702 314) scale(0.33)" d="M0 -100 L-16 -58 L-9 -60 L-24 -29 L-15 -32 L-29 -4 L-4 -4 L-4 5 H4 V-4 L29 -4 L15 -32 L24 -29 L9 -60 L16 -58 Z"/>
+<path transform="translate(744 312) scale(0.53)" d="M0 -100 L-16 -58 L-9 -60 L-24 -29 L-15 -32 L-29 -4 L-4 -4 L-4 5 H4 V-4 L29 -4 L15 -32 L24 -29 L9 -60 L16 -58 Z"/>
+<path transform="translate(779 308) scale(0.82)" d="M0 -100 L-16 -58 L-9 -60 L-24 -29 L-15 -32 L-29 -4 L-4 -4 L-4 5 H4 V-4 L29 -4 L15 -32 L24 -29 L9 -60 L16 -58 Z"/>
+<path transform="translate(804 305) scale(0.6)" d="M0 -100 L-16 -58 L-9 -60 L-24 -29 L-15 -32 L-29 -4 L-4 -4 L-4 5 H4 V-4 L29 -4 L15 -32 L24 -29 L9 -60 L16 -58 Z"/>
+<path transform="translate(840 303) scale(1.0)" d="M0 -100 L-16 -58 L-9 -60 L-24 -29 L-15 -32 L-29 -4 L-4 -4 L-4 5 H4 V-4 L29 -4 L15 -32 L24 -29 L9 -60 L16 -58 Z"/>
+<path transform="translate(863 306) scale(0.87)" d="M0 -100 L-16 -58 L-9 -60 L-24 -29 L-15 -32 L-29 -4 L-4 -4 L-4 5 H4 V-4 L29 -4 L15 -32 L24 -29 L9 -60 L16 -58 Z"/>
+<path transform="translate(889 309) scale(0.46)" d="M0 -100 L-16 -58 L-9 -60 L-24 -29 L-15 -32 L-29 -4 L-4 -4 L-4 5 H4 V-4 L29 -4 L15 -32 L24 -29 L9 -60 L16 -58 Z"/>
+<path transform="translate(1221 294) scale(0.71)" d="M0 -100 L-16 -58 L-9 -60 L-24 -29 L-15 -32 L-29 -4 L-4 -4 L-4 5 H4 V-4 L29 -4 L15 -32 L24 -29 L9 -60 L16 -58 Z"/>
+<path transform="translate(1252 285) scale(1.23)" d="M0 -100 L-16 -58 L-9 -60 L-24 -29 L-15 -32 L-29 -4 L-4 -4 L-4 5 H4 V-4 L29 -4 L15 -32 L24 -29 L9 -60 L16 -58 Z"/>
+<path transform="translate(1275 284) scale(0.96)" d="M0 -100 L-16 -58 L-9 -60 L-24 -29 L-15 -32 L-29 -4 L-4 -4 L-4 5 H4 V-4 L29 -4 L15 -32 L24 -29 L9 -60 L16 -58 Z"/>
+<path d="M0 312 Q362 294 488 316 L741 292 L850 296 L970 308 L1096 313 L1280 272 V320 H0Z"/>
 </g>
-<g fill="#87D9DF"><circle cx="736" cy="111" r="2"/><circle cx="813" cy="80" r="3"/><circle cx="874" cy="118" r="2.5"/>
-<circle cx="1101" cy="55" r="2"/><circle cx="1146" cy="128" r="2"/><circle cx="1223" cy="48" r="3"/><circle cx="1184" cy="169" r="1.6"/><circle cx="722" cy="193" r="1.5"/><circle cx="1154" cy="70" r="1.5"/><circle cx="856" cy="32" r="1.4"/></g>
-<g transform="translate(860 6) scale(1.11)"><path fill="#79F0D2" d="M150 31 C149 64 151 95 163 149 C135 138 101 140 67 151 C89 111 115 82 150 31 Z"/>
-<path fill="#F4FFFC" d="M166 72 C183 94 203 124 210 151 L180 145 C172 118 169 94 166 72 Z"/>
-<path fill="#EBFFF8" d="M36 182 C79 150 122 148 166 162 C184 168 201 168 224 159 C215 175 202 187 187 194 C160 205 131 183 97 179 C78 176 58 177 36 182 Z"/>
-<path fill="#54C9FF" d="M59 202 C85 187 108 192 137 203 C155 210 165 213 185 209 C165 225 146 227 125 219 C99 209 84 199 59 202 Z"/>
-<path fill="#FFCD78" d="M76 40 C80 60 83 63 102 67 C83 71 80 75 76 94 C72 75 69 71 50 67 C69 63 72 60 76 40 Z"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+ <text x="72" y="82" fill="#FBA965" font-size="18" font-weight="600" letter-spacing="4.5">HARMONYOS NEXT</text>
+ <text x="66" y="181" fill="#FAFCF7" font-size="102" font-weight="700" letter-spacing="-4">Axe</text>
+ <text x="247" y="181" fill="#F0F6F3" font-size="91" font-weight="300" letter-spacing="-3">Launcher</text>
+ <text x="73" y="231" fill="#B4D5CC" font-size="23" letter-spacing=".7">Java Edition  /  Phone, tablet and desktop</text>
 </g>
-<g font-family="Inter,Segoe UI,Arial,sans-serif">
-  <text x="75" y="87" fill="#93E8DB" font-size="18" font-weight="600" letter-spacing="4">HARMONYOS NEXT</text>
-  <text x="69" y="177" font-size="86" font-weight="700" fill="#F2FCFF" letter-spacing="-3">Xingdu</text>
-  <text x="366" y="177" font-size="78" font-weight="300" fill="#E2F4FF" letter-spacing="-3">Launcher</text>
-  <text x="76" y="225" fill="#B5D5E4" font-size="23" letter-spacing="0.7">Java Edition  /  Phone, tablet and desktop</text>
-</g></g></svg>
+<g transform="translate(903 7) scale(1.18)">
+<path fill="#EF6637" d="M 150.55 38.03 Q 153.69 34.14 158.35 37.92 L 170.01 47.36 Q 173.9 50.5 170.12 55.17 L 112.85 125.89 C 92.09 151.53 88.64 179.62 73.68 199.68 Q 66.13 209.01 56.95 202.86 L 40.63 189.65 Q 33.64 183.98 40.08 177.62 C 64.73 155.12 71.44 130.95 95.5 102.82 L 150.55 38.03 Z"/>
+<path fill="#FFAB59" d="M 150.55 38.03 Q 153.69 34.14 158.35 37.92 L 166.13 44.21 L 102.27 119.89 C 80.87 146.31 75.72 171.74 59.4 185.54 L 40.08 177.62 C 64.73 155.12 71.44 130.95 95.5 102.82 L 150.55 38.03 Z"/>
+<path fill="#91382C" d="M 113.27 82.47 L 136.14 97.13 L 125.44 110.34 L 100.68 98.01 Z"/>
+<path fill="#F1EEE6" d="M 122.75 37.39 Q 125.9 33.51 129.78 36.65 L 167.08 66.86 C 188.84 84.48 207.09 88.96 228.0 91.74 Q 233.78 92.56 231.07 100.66 C 220.41 134.49 195.86 164.8 159.85 180.67 Q 153.74 183.45 151.74 177.97 L 139.28 147.28 Q 137.28 141.8 141.98 139.18 C 160.01 128.04 157.9 114.75 140.8 100.91 L 102.72 70.07 Q 98.84 66.92 101.98 63.04 Z"/>
+<path fill="#ADD2CC" d="M 107.65 56.04 L 149.61 90.03 C 176.81 112.05 203.68 110.65 228.0 91.74 C 215.78 124.31 192.5 153.06 155.71 168.31 L 139.28 147.28 Q 137.28 141.8 141.98 139.18 C 160.01 128.04 157.9 114.75 140.8 100.91 L 102.72 70.07 Q 98.84 66.92 101.98 63.04 Z"/>
+<path fill="#FFFFFF" d="M 228.0 91.74 Q 233.78 92.56 231.07 100.66 C 220.41 134.49 195.86 164.8 159.85 180.67 Q 153.74 183.45 151.74 177.97 L 146.05 164.35 C 181.73 152.06 213.9 126.64 228.0 91.74 Z"/>
+<path fill="#1A4042" d="M 131.67 61.34 Q 136.07 55.9 141.51 60.31 L 150.84 67.86 Q 156.28 72.26 151.87 77.7 L 146.21 84.7 Q 141.8 90.14 136.36 85.73 L 127.04 78.18 Q 121.6 73.77 126.0 68.33 Z"/>
+<path fill="#FF9047" d="M 135.85 67.3 Q 137.73 64.97 140.07 66.86 L 144.73 70.63 Q 147.06 72.52 145.17 74.85 L 142.03 78.74 Q 140.14 81.07 137.81 79.18 L 133.14 75.41 Q 130.81 73.52 132.7 71.19 Z"/>
+</g>
+</g>
+</svg>

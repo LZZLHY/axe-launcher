@@ -637,7 +637,7 @@ for (const [api, deviceType, pending, failure, requested] of [
   assert.equal(f.count('force-exit'), qualified ? 0 : 1);
   assert.equal(f.count('decline-restart'), failure && failure !== 'restart-log' ? 1 : 0);
   const requests = f.calls.filter(row => row[0] === 'ui-restart' || row[0] === 'app-restart');
-  assert.deepEqual(requests, requested ? [[requested, { bundleName: 'com.lzzlhy.xingdu.launcher', abilityName: 'EntryAbility', parameters:{amclReturnFromGame:true} }]] : []);
+  assert.deepEqual(requests, requested ? [[requested, { bundleName: 'com.lzzlhy.axe.launcher', abilityName: 'EntryAbility', parameters:{amclReturnFromGame:true} }]] : []);
   if (requested) {
     const flushIndex = f.calls.findIndex(row => row[0] === 'log-flush');
     const prepareIndex = f.calls.findIndex(row => row[0] === 'prepare-restart');

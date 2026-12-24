@@ -1,4 +1,4 @@
-/** 星渡仅用直连。旧模块可以观察固定状态，但没有设备标识、网关凭据或握手实现。 */
+/** 斧头启动器仅用直连。旧模块可以观察固定状态，但没有设备标识、网关凭据或握手实现。 */
 import { RelayStatsNative } from './RelayNativeBridge';
 export const RELAY_BASE: string = '';
 export interface RelayDeviceInfo {

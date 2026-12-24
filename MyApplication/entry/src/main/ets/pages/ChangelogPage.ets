@@ -1,4 +1,4 @@
-/** 随包变更记录。只在用户明确点按时打开星渡在 GitHub 上的变更说明。 */
+/** 随包变更记录。只在用户明确点按时打开斧头启动器在 GitHub 上的变更说明。 */
 import { applyNativeTheme } from '../components/AppTheme';
 import { LauncherSkillBus, SkillFields } from '../launcherskill/LauncherSkillBus';
 import { DistributionPolicy } from 'commons';
@@ -205,14 +205,14 @@ struct ChangelogPage {
   CurrentVersionCard() {
     Row({ space: 12 }) {
       Stack() {
-        Image($r('app.media.xingdu_mark'))
+        Image($r('app.media.axe_mark'))
           .width(30).height(30).draggable(false)
       }
       .width(46).height(46).borderRadius(12)
       .backgroundColor(this.theme.primaryLight)
 
       Column({ space: 3 }) {
-        Text('星渡')
+        Text('斧头启动器')
           .fontSize(16).fontWeight(700).fontColor(this.theme.textPrimary)
         Text('当前 v' + APP_VERSION + ' · 构建 ' + this.currentCode)
           .fontSize(12).fontColor(this.theme.textHint)
@@ -346,7 +346,7 @@ struct ChangelogPage {
             ForEach(this.visibleReleases_(), (r: ChangelogRelease) => {
               this.ReleaseCard(r)
             }, (r: ChangelogRelease) => r.tag + ':' + this.filter)
-            Text('星渡 · 版本记录'
+            Text('斧头启动器 · 版本记录'
               + (this.sourceLabel_().length > 0 ? ' · ' + this.sourceLabel_() : ''))
               .fontSize(11).fontColor(this.theme.textHint)
               .textAlign(TextAlign.Center).width('100%')

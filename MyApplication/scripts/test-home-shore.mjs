@@ -495,7 +495,7 @@ console.log('PASS 主题、时段、暂停与真实皮肤位独立，切页和�
   }
   // 使用生产时钟和生产 vsync 决策。慢背景仅在业务和布局均已就绪后占用有限的前台等待。
   const Splash=loadActionComponent('entry/src/main/ets/components/startup/StartupSplash.ets','StartupSplash',{
-    methods:['onVsync_','onActiveChanged_'],dependencies:{'./StarSailScene':{SAIL_ASSEMBLY_MS:650}}
+    methods:['onVsync_','onActiveChanged_'],dependencies:{'./AxeMarkScene':{AXE_MARK_ASSEMBLY_MS:650}}
   });
   function splash(reduced=false) {
     const calls=[];

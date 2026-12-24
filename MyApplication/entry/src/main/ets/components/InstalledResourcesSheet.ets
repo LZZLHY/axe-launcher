@@ -1183,7 +1183,7 @@ export struct InstalledResourcesSheet {
       dm,
       getMetadataCacheStore(),
       () => resolveModrinthSourcePreference(this.modSource, getModrinthSourceMode(), getRelayClient().isEnabled()),
-      'Xingdu/0.1.0 (https://github.com/LZZLHY/xingdu-launcher)',
+      'AxeLauncher/0.1.0 (https://github.com/LZZLHY/axe-launcher)',
       () => this.cacheRemoteMeta,
     )
   }
@@ -1193,7 +1193,7 @@ export struct InstalledResourcesSheet {
     return new CurseForgeRepository(
       dm,
       getMetadataCacheStore(),
-      'Xingdu/0.1.0 (https://github.com/LZZLHY/xingdu-launcher)',
+      'AxeLauncher/0.1.0 (https://github.com/LZZLHY/axe-launcher)',
       () => true,
       () => this.cacheRemoteMeta,
       () => resolveCurseForgeFileSourcePreference(this.modSource, getRelayClient().isEnabled()),

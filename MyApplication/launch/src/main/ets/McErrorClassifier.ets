@@ -26,7 +26,7 @@ import { LWJGL_MODERN_VERSION } from './LwjglModernSlot';
 export type McErrorCategory =
   | 'jdk_version'      // UnsupportedClassVersionError —— class file version 不匹配
   | 'jdk_runtime'      // JDK 运行时不兼容（移除的 API / 模块不匹配，常因选错 JDK 版本）
-  | 'lwjgl_module_missing' // 游戏需要的 LWJGL 类/模块未随 星渡 的 OHOS 运行时交付
+  | 'lwjgl_module_missing' // 游戏需要的 LWJGL 类/模块未随 斧头启动器 的 OHOS 运行时交付
   | 'lwjgl_version'    // LWJGL 版本不匹配（jar 与游戏期望的 API 面不一致，如现代槽缺旧版 mallocStack）
   | 'oom'              // OutOfMemoryError —— 内存不足
   | 'mod_conflict'     // Fabric / Forge mod 冲突
@@ -582,7 +582,7 @@ function buildJdkVersionDiagnosis(logTail: string, mcVersion: string): McDiagnos
       },
       {
         title: '确认版本路由',
-        desc: '星渡 默认按 MC 版本自动选 JDK（26.1+ → 25，1.20.5+ → 21，更早 → 17）。'
+        desc: '斧头启动器 默认按 MC 版本自动选 JDK（26.1+ → 25，1.20.5+ → 21，更早 → 17）。'
           + '如果你在「设置」或「版本管理 → 版本详情 → Java 运行时」里为该版本手动指定了 JDK，请改回"自动"或选对版本。',
         recommended: false,
         actionKey: 'open_jdk_manager',
@@ -645,7 +645,7 @@ function buildFabricJavaReqDiagnosis(logTail: string, mcVersion: string): McDiag
       },
       {
         title: '改回自动选择',
-        desc: '星渡 默认按版本自动选 JDK（26.1+ → 25）。把该版本的单版本 JDK 选择改回"自动"，'
+        desc: '斧头启动器 默认按版本自动选 JDK（26.1+ → 25）。把该版本的单版本 JDK 选择改回"自动"，'
           + '即可让它用上匹配的 Java 版本。',
         recommended: false,
         actionKey: 'open_jdk_manager',
@@ -672,37 +672,37 @@ function buildLwjglModuleMissingDiagnosis(missingClass: string, mcVersion: strin
   let isSpng = missingClass.indexOf('org.lwjgl.util.spng.') === 0;
   let moduleName = isSpng ? 'lwjgl-spng' : '对应的 LWJGL Java 模块';
   let deliveryDetail = isSpng
-    ? '星渡 需要同时交付 lwjgl-spng.jar 与 OHOS aarch64 的 liblwjgl_spng.so。'
-    : '星渡 需要随 OHOS LWJGL 运行时交付包含该类的 Java 模块及其配套 native。';
+    ? '斧头启动器 需要同时交付 lwjgl-spng.jar 与 OHOS aarch64 的 liblwjgl_spng.so。'
+    : '斧头启动器 需要随 OHOS LWJGL 运行时交付包含该类的 Java 模块及其配套 native。';
 
   return {
     category: 'lwjgl_module_missing',
     title: '缺少 LWJGL 运行时模块',
-    description: '该版本（' + shortVer + '）启动时需要 ' + moduleName + '，但当前 星渡 随应用交付的'
+    description: '该版本（' + shortVer + '）启动时需要 ' + moduleName + '，但当前 斧头启动器 随应用交付的'
       + '鸿蒙 LWJGL 运行时里没有 ' + missingClass + '，所以游戏在创建窗口和渲染器之前就停止了。'
-      + '这是 星渡 的运行时交付缺口，不是游戏文件损坏、模组冲突或你的操作导致。'
-      + '请更新 星渡 到包含完整 SPNG 运行时的版本后重试；如果已经是最新版，请上传完整日志。',
+      + '这是 斧头启动器 的运行时交付缺口，不是游戏文件损坏、模组冲突或你的操作导致。'
+      + '请更新 斧头启动器 到包含完整 SPNG 运行时的版本后重试；如果已经是最新版，请上传完整日志。',
     techDetail: 'NoClassDefFoundError: ' + missingClass + '（缺少 ' + moduleName + '）',
     errorKind: isSpng ? 'LWJGLSpngMissing' : 'LWJGLClassMissing',
     primaryActionLabel: '知道了',
     primaryActionKey: null,
     suggestions: [
       {
-        title: '更新 星渡 到包含该模块的版本（推荐）',
-        desc: deliveryDetail + ' 安装包含完整运行时的 星渡 版本后再启动。',
+        title: '更新 斧头启动器 到包含该模块的版本（推荐）',
+        desc: deliveryDetail + ' 安装包含完整运行时的 斧头启动器 版本后再启动。',
         recommended: true,
         actionKey: null,
       },
       {
         title: '不用重下游戏或删除模组',
-        desc: '缺的是 星渡 自带的鸿蒙运行时，不在 Minecraft 版本目录或模组目录里。'
+        desc: '缺的是 斧头启动器 自带的鸿蒙运行时，不在 Minecraft 版本目录或模组目录里。'
           + '重新下载游戏、删除模组或来回切换游戏版本都不会补上这个模块。',
         recommended: false,
         actionKey: null,
       },
       {
         title: '更新后仍失败则上传日志',
-        desc: '如果已经安装了包含该模块的 星渡 版本仍出现同类错误，请上传完整日志给开发者核对交付产物。',
+        desc: '如果已经安装了包含该模块的 斧头启动器 版本仍出现同类错误，请上传完整日志给开发者核对交付产物。',
         recommended: false,
         actionKey: 'copy_log',
       },
@@ -734,7 +734,7 @@ function buildLwjglVersionDiagnosis(logTail: string, mcVersion: string): McDiagn
       category: 'lwjgl_version',
       title: 'LWJGL 版本被模组拒绝',
       description: 'Sodium / Iris 等模组会精确校验 LWJGL 版本，与游戏自带版本不一致时（即使更高也）'
-        + '拒绝启动。星渡 在鸿蒙上使用为 GPU 适配定制的 LWJGL（org.lwjgl '
+        + '拒绝启动。斧头启动器 在鸿蒙上使用为 GPU 适配定制的 LWJGL（org.lwjgl '
         + LWJGL_MODERN_VERSION + '），'
         + '与该模组编译时锁定的版本不同，于是被拦下。',
       techDetail: 'LWJGL version check failed (Sodium/Iris issue2561)',
@@ -750,13 +750,13 @@ function buildLwjglVersionDiagnosis(logTail: string, mcVersion: string): McDiagn
         },
         {
           title: '改用更新的游戏版本',
-          desc: '较新的 MC（1.19+）与 星渡 打包的 LWJGL 同代，配套的 Sodium/Iris 校验更易通过。',
+          desc: '较新的 MC（1.19+）与 斧头启动器 打包的 LWJGL 同代，配套的 Sodium/Iris 校验更易通过。',
           recommended: false,
           actionKey: 'open_versions',
         },
         {
           title: '仍失败则反馈日志',
-          desc: '星渡 后续将提供按版本匹配 LWJGL 的能力。若以上都不行，点下方"上传日志"反馈给开发者。',
+          desc: '斧头启动器 后续将提供按版本匹配 LWJGL 的能力。若以上都不行，点下方"上传日志"反馈给开发者。',
           recommended: false,
           actionKey: 'copy_log',
         },
@@ -776,7 +776,7 @@ function buildLwjglVersionDiagnosis(logTail: string, mcVersion: string): McDiagn
     category: 'lwjgl_version',
     title: 'LWJGL 版本不兼容',
     description: '该版本（' + shortVer + '）中的游戏或模组调用了本次选中 LWJGL 兼容槽里不存在的'
-      + '方法或字段，因此在初始化阶段停止。星渡 已按游戏依赖在现代槽（'
+      + '方法或字段，因此在初始化阶段停止。斧头启动器 已按游戏依赖在现代槽（'
       + LWJGL_MODERN_VERSION + '）、3.2.3 槽与 LWJGL2 槽之间路由；仅凭这条异常不能确定'
       + '应该切换 Minecraft 版本。请上传完整日志，以核对实际槽位、版本元数据'
       + '以及是否由某个模组引用了不匹配的 LWJGL API。',
@@ -839,7 +839,7 @@ function buildOomDiagnosis(evidence: string): McDiagnosis {
       },
       {
         title: '重启系统释放内存',
-        desc: '后台进程占用了过多内存时也可能触发此错误。完全退出 星渡 和其他应用后重试。',
+        desc: '后台进程占用了过多内存时也可能触发此错误。完全退出 斧头启动器 和其他应用后重试。',
         recommended: false,
         actionKey: null,
       },
@@ -964,7 +964,7 @@ function buildJdkRuntimeDiagnosis(mcVersion: string): McDiagnosis {
       },
       {
         title: '切回自动选择',
-        desc: '星渡 默认按版本自动选 JDK。如果你在「设置」或「版本详情 → Java 运行时」里手动锁定了某个 JDK 版本，'
+        desc: '斧头启动器 默认按版本自动选 JDK。如果你在「设置」或「版本详情 → Java 运行时」里手动锁定了某个 JDK 版本，'
           + '把它改回"自动"，避免旧版本被塞进过新的 Java（或反之）。',
         recommended: false,
         actionKey: 'open_jdk_manager',
@@ -1045,7 +1045,7 @@ function buildLaunchArgDiagnosis(summary: string): McDiagnosis {
     category: 'launch_arg',
     title: '启动参数配置错误',
     description: 'JVM 启动时缺少必要的 --add-opens / --add-exports 参数，或者某个模块无法加载。'
-      + '通常是 星渡 启动配置的问题，不是用户操作引起。',
+      + '通常是 斧头启动器 启动配置的问题，不是用户操作引起。',
     techDetail: summary.length > 0 ? summary : 'Module / access denied',
     errorKind: 'InaccessibleObjectException',
     primaryActionLabel: '复制日志反馈开发者',
@@ -1053,7 +1053,7 @@ function buildLaunchArgDiagnosis(summary: string): McDiagnosis {
     suggestions: [
       {
         title: '复制日志反馈开发者（推荐）',
-        desc: '这通常需要 星渡 修改启动脚本。点击下方"复制"把完整日志贴给开发者。',
+        desc: '这通常需要 斧头启动器 修改启动脚本。点击下方"复制"把完整日志贴给开发者。',
         recommended: true,
         actionKey: 'copy_log',
       },
@@ -1086,7 +1086,7 @@ function buildFabricGameProviderDiagnosis(summary: string): McDiagnosis {
     title: 'Fabric 找不到游戏本体',
     description: 'Fabric 的加载器在启动最早期要先找到 Minecraft 本体，这一步失败了。'
       + '原因在启动器传给 Fabric 的类路径，不是你的版本文件损坏，也和装了哪些模组无关'
-      + '（这一步发生在读取模组之前）。请更新 星渡 到已修复的版本。',
+      + '（这一步发生在读取模组之前）。请更新 斧头启动器 到已修复的版本。',
     techDetail: summary.length > 0
       ? summary
       : "Fabric Knot: Minecraft game provider couldn't locate the game",
@@ -1095,7 +1095,7 @@ function buildFabricGameProviderDiagnosis(summary: string): McDiagnosis {
     primaryActionKey: null,
     suggestions: [
       {
-        title: '更新 星渡 到最新版（推荐）',
+        title: '更新 斧头启动器 到最新版（推荐）',
         desc: '新版修好了根因：启动器现在会把完整的游戏类路径交给 Fabric 的库分类器，'
           + 'Fabric 因此能正常找到游戏本体。到「设置 → 检查更新」升级后重试。',
         recommended: true,
@@ -1140,7 +1140,7 @@ function buildForgeBootClasspathDiagnosis(summary: string): McDiagnosis {
     description: 'Forge（1.20.2 及更新版本）在启动最早期要先用游戏的类路径搭出模块层，'
       + '这一步拿到的是空的，于是进程在一秒内退出。原因在启动器交给 Forge 的类路径，'
       + '不是你的版本文件损坏，也和装了哪些模组无关（这一步发生在读取模组之前，'
-      + '所以连 Minecraft 自己的崩溃报告都不会生成）。请更新 星渡 到已修复的版本。',
+      + '所以连 Minecraft 自己的崩溃报告都不会生成）。请更新 斧头启动器 到已修复的版本。',
     techDetail: summary.length > 0
       ? summary
       : 'NoSuchElementException @ Bootstrap.bootstrapMain（模块层为空 —— '
@@ -1150,7 +1150,7 @@ function buildForgeBootClasspathDiagnosis(summary: string): McDiagnosis {
     primaryActionKey: null,
     suggestions: [
       {
-        title: '更新 星渡 到最新版（推荐）',
+        title: '更新 斧头启动器 到最新版（推荐）',
         desc: '新版按加载器世代决定类路径的交付方式：Forge 1.20.2+ 会拿到完整的 '
           + 'java.class.path（这也是桌面端官方启动器的做法），模块层因此能正常建起来。'
           + '到「设置 → 检查更新」升级后重试。',
@@ -1213,7 +1213,7 @@ function buildIpv6UnsupportedDiagnosis(combined: string): McDiagnosis {
     primaryActionKey: null,
     suggestions: [
       {
-        title: '更新 星渡 到最新版（推荐）',
+        title: '更新 斧头启动器 到最新版（推荐）',
         desc: '新版已修好根因：鸿蒙的应用沙箱不让读 /proc/net/if_inet6，而 Java 恰好用'
           + '"能不能读到这个文件"来回答"本机有没有 IPv6"。新版会在启动 Java 时按内核格式'
           + '补上这个文件，IPv6 随之可用。',
@@ -1231,13 +1231,13 @@ function buildIpv6UnsupportedDiagnosis(combined: string): McDiagnosis {
         title: '填 IPv6 地址要带方括号',
         desc: '在 Minecraft 的"直接连接"里，IPv6 地址必须写成 [2001:db8::1]:25565 —— '
           + '方括号包住地址，端口写在括号外面。不加方括号会被当成域名去解析，报的是另一种错。'
-          + '（这个输入框是 Minecraft 自己的界面，星渡 无法代为纠正写法。）',
+          + '（这个输入框是 Minecraft 自己的界面，斧头启动器 无法代为纠正写法。）',
         recommended: false,
         actionKey: null,
       },
       {
         title: '已经是最新版还报这个？',
-        desc: '那说明这台设备当前确实没拿到可用的 IPv6 地址——星渡 只在真的探测到 IPv6 地址时'
+        desc: '那说明这台设备当前确实没拿到可用的 IPv6 地址——斧头启动器 只在真的探测到 IPv6 地址时'
           + '才补那个文件，不会伪造一个不存在的能力。先确认 Wi-Fi / 移动网络已分配 IPv6，'
           + '再点下方"复制"把日志发给开发者。',
         recommended: false,

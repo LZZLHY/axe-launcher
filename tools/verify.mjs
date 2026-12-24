@@ -12,9 +12,9 @@ const app = path.join(root,'MyApplication');
 const read = filename => readFileSync(path.join(root,filename),'utf8').replaceAll('\r\n','\n');
 const source = filename => read('MyApplication/'+filename);
 const git = (...args)=>execFileSync('git',['-C',root,...args],{encoding:'utf8',maxBuffer:16*1024*1024}).trim();
-const client='51d114e8-f13f-4442-a4d0-f6b8a15dbd3b';
-const bundle='com.lzzlhy.xingdu.launcher';
-const repo='https://github.com/LZZLHY/xingdu-launcher';
+const client='f6bcb18b-a417-4676-8eac-cf4d513ad5f3';
+const bundle='com.lzzlhy.axe.launcher';
+const repo='https://github.com/LZZLHY/axe-launcher';
 const files=git('ls-files','-z').split('\0').filter(Boolean);
 assert.ok(files.length>1000 && files.includes('MyApplication/entry/src/main/ets/pages/McGamePage.ets'));
 const blocked=files.filter(f=>/(?:^|\/)(?:\.secrets|\.env(?:\..*)?|\.idea|oh_modules|node_modules|build-profile\.json5\.local|local\.properties|build-dependencies\.local\.json|updates)(?:\/|$)|\.(?:app|hap|pfx|p12|p7b|jks|key|keystore|csr|apk)$|(?:\/|^)(?:authlib-injector\.jar|OfflineAccount\.ets|AuthlibInjectorAccount\.ets|YggdrasilApi\.ets|GameExportCoordinator\.ets|OfflineAppearanceServer\.ets|OfflineAppearanceEditor\.ets|DeveloperAuthSession\.ets|AxeVoxelScene\.ets)$/i.test(f));
@@ -43,8 +43,30 @@ assert.equal(appSpec.bundleName,bundle);
 assert.equal(moduleSpec.abilities.find(a=>a.name==='GameAbility')?.exported,false);
 assert.ok(!moduleSpec.skillProfiles?.length);
 const constants=source('commons/src/main/ets/common/Constants.ets');
-assert.ok(constants.includes("MSA_CLIENT_ID: string = '"+client+"'") && constants.includes("MSA_DISPLAY_NAME: string = 'AMCL Launcher'"));
+assert.ok(constants.includes("MSA_CLIENT_ID: string = '"+client+"'") && constants.includes("MSA_DISPLAY_NAME: string = 'Axe Launcher'"));
 assert.ok(constants.includes("APP_REPO_URL = '"+repo+"'") && constants.includes("APP_VERSION = '"+appSpec.versionName+"'"));
+// 微软登录、隐私说明和仓库须使用同一应用身份。禁止把上游 ID 当作后备值。
+assert.equal(constants.split(client).length,2);
+assert.ok(constants.includes("APP_FULL_NAME = 'Axe Launcher'") && constants.includes("APP_NAME = '斧头启动器'"));
+assert.ok(constants.includes("PRIVACY_POLICY_URL = APP_REPO_URL + '/blob/main/PRIVACY.md'"));
+assert.equal(JSON.parse(source('AppScope/resources/base/element/string.json')).string.find(row=>row.name==='app_name').value,'斧头启动器');
+assert.equal(JSON.parse(source('AppScope/resources/en_US/element/string.json')).string.find(row=>row.name==='app_name').value,'Axe Launcher');
+for (const p of ['assets/axe.svg','assets/axe.png','assets/cover.svg','docs/account-review.md','PRIVACY.md']) assert.ok(files.includes(p),p);
+const pictured=readFileSync(path.join(root,'assets/axe.png'));
+assert.deepEqual(readFileSync(path.join(app,'entry/src/main/resources/base/media/axe_mark.png')),pictured);
+assert.ok(read('docs/account-review.md').includes(client));
+assert.ok(read('PRIVACY.md').includes('Axe Launcher'));
+const pubPrivacy=read('PRIVACY.md');
+const localPrivacy=source('entry/src/main/resources/rawfile/store-policies/privacy.txt');
+for(const paragraph of localPrivacy.split('\n').filter(line=>line.length>48 && !line.startsWith('https://'))){
+  assert.ok(pubPrivacy.includes(paragraph),'published and packaged privacy disclosures differ');
+}
+assert.ok(localPrivacy.includes(repo) && localPrivacy.includes(bundle));
+assert.equal(JSON.parse(source('entry/src/main/resources/rawfile/changelog.json')).latest.versionName,appSpec.versionName);
+assert.ok(!files.some(f=>/xingdu[_\.]|StarSailScene|test-xingdu/i.test(f)));
+for(const f of files.filter(f=>/^MyApplication\/(?:AppScope|[^/]+\/src\/main)\/.*\.(?:ets|json5?|txt)$/.test(f))){
+  assert.doesNotMatch(read(f),/51d114e8-f13f-|2d7924e2-a949-|com\.lzzlhy\.xingdu|github\.com\/LZZLHY\/xingdu-launcher|AMCL Launcher|星渡/i,f);
+}
 const pages=JSON.parse(source('entry/src/main/resources/base/profile/main_pages.json')).src;
 for(const page of pages)assert.ok(existsSync(path.join(app,'entry/src/main/ets',page+'.ets')),page);
 const fileTexts=files.filter(f=>/^MyApplication\/[^/]+\/src\/main\/.*\.ets$/.test(f));
@@ -84,7 +106,7 @@ for(const name of ['README.md','README.en.md','PRIVACY.md','docs/build.md','docs
     assert.ok(existsSync(local),name+' -> '+m[1]);
   }
 }
-console.log('Xingdu source checks passed. Files '+files.length+', notices '+notices.files.length+', submodules '+pins.length+'.');
+console.log('Axe source checks passed. Files '+files.length+', notices '+notices.files.length+', submodules '+pins.length+'.');
 for(const args of [['scripts/check-product-contract.mjs','--product','default'],['scripts/test-project-json5.mjs'],['scripts/check-desktop-runtime.mjs'],['scripts/check-ohos-runtime-optimizations.mjs']]){
   const result=spawnSync(process.execPath,args,{cwd:app,stdio:'inherit'});
   if(result.status!==0)process.exit(result.status??1);

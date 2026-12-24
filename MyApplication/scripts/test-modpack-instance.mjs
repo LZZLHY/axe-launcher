@@ -10,7 +10,7 @@ import crypto from 'node:crypto';
 import { loader, productionPathPolicy } from './mod-install-test-runtime.mjs';
 import { createHostTestScope } from './lib/host-test-lifecycle.mjs';
 
-const output = process.env.AMCL_TEST_OUTPUT_DIR || path.join(os.tmpdir(), 'xingdu-instance-checks');
+const output = process.env.AMCL_TEST_OUTPUT_DIR || path.join(os.tmpdir(), 'axe-instance-checks');
 fs.mkdirSync(output, { recursive: true });
 const scope = createHostTestScope('fixtures-', { parent: path.resolve(output), automatic: false });
 const fixture = scope.directory.replaceAll('\\', '/');

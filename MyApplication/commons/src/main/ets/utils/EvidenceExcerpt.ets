@@ -31,7 +31,7 @@ function excerptEdge(text: string, bytes: number, breaks: number, tail: boolean)
 /** 页游标只保留预算内的头尾，不能为等待一条超长行的换行符而累积整份日志。 */
 async function excerptFile(file: FrozenEvidenceFile, bytes: number, lines: number): Promise<string> {
   const separator: string = lines >= 3 ? '\n' : '';
-  const marker: string = separator + '[星渡用户确认的上传节选：原脱敏文件 ' + file.bytes + ' 字节 / '
+  const marker: string = separator + '[斧头启动器用户确认的上传节选：原脱敏文件 ' + file.bytes + ' 字节 / '
     + file.lines + ' 行；保留文件头尾，中间内容省略。完整证据保留在本地。]' + separator;
   const usable: number = bytes - utf8ByteLength(marker);
   if (usable < 16 || lines < 1) throw new Error('节选配额不足以保留文件头尾和省略标志，请改用本地导出');
@@ -105,7 +105,7 @@ export async function createEvidenceExcerptSnapshot(original: EvidenceExportSnap
     // 主概览不得继续声称附件完整；节选与原快照使用不同正文/摘要，AI 同样能看到降级事实。
     const diagnosis = result.files.find((file: FrozenEvidenceFile): boolean => file.name === '_amcl/diagnosis.txt');
     if (diagnosis !== undefined) {
-      const text: string = '[XINGDU LOCAL EXCERPT: selected attachments may omit middle ranges; see evidence-manifest.json]\n'
+      const text: string = '[AXE LOCAL EXCERPT: selected attachments may omit middle ranges; see evidence-manifest.json]\n'
         + fs.readTextSync(diagnosis.path);
       writeEvidenceTextAtomic(diagnosis.path, text);
       diagnosis.bytes = utf8ByteLength(text); diagnosis.lines = text.split('\n').length;

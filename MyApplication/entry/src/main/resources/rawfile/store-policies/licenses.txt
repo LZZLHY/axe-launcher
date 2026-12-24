@@ -1,57 +1,11 @@
-星渡 · Xingdu Launcher
+斧头启动器 · Axe Launcher
 基于 LZZLHY 的 AMCL 公开源码修改。上游作者及开源许可见随仓 NOTICE。
-星渡应用代码采用 GNU GPL 第 3 版（仅此版本）。外部库遵循各自许可证。
+斧头启动器应用代码采用 GNU GPL 第 3 版（仅此版本）。外部库遵循各自许可证。
 
-图标与帆船开屏为星渡原创。版本、频道和加载器标志使用本项目的独立矢量图形。
-## 其他依赖
+图标与斧头开屏为斧头启动器原创。版本、频道和加载器标志使用本项目的独立矢量图形。
+第三方组件的出处、固定版本和许可证见本仓库的 MyApplication/docs/CREDITS.md、MyApplication/third-party-notices 和组件内的许可证。下方保留对应的第三方许可正文。
 
-详见 `oh-package-lock.json5`、`prebuilt/*/LICENSE` 与 `JavaApp/cacio/LICENSE`。
-
-侧载自更新的完整HDC来自Muka固定源码（MIT），设备协议参考OpenHarmony HDC。HAP签名器为OpenHarmony developtools_hapsigner（Apache-2.0）；固定提交、摘要、重建入口及libusb LGPL许可边界见[HDC消费说明](../prebuilt/hdc/README.md)。许可正文和libusb作者说明位于rawfile/sideload，签名器本体在使用时下载，自有Java入口随源码重建。
-
----
-
-## 版本说明文本（运行期从 minecraft.wiki 抓取）
-
-`feature_core/src/main/ets/version/VersionMetaService.ets`（feature_core HAR）在用户进入「版本下载详情」页时异步调
-[minecraft.wiki MediaWiki Action API](https://minecraft.wiki/api.php) 取版本 intro
-段落（`prop=extracts&exintro=1&explaintext=1`），缓存 7 天后展示在 `VersionConfigPanel`
-的「版本说明」卡片。
-
-### 内容协议：CC BY-NC-SA 3.0
-
-- **来源**：[minecraft.wiki](https://minecraft.wiki/)（社区维护，不是 Mojang 官方）
-- **许可**：[Creative Commons Attribution-NonCommercial-ShareAlike 3.0 Unported](https://creativecommons.org/licenses/by-nc-sa/3.0/)
-- **三条约束 + 本项目落实情况**：
-
-| 协议要求 | 项目落实方式 |
-|---|---|
-| **BY 署名** | 「版本说明」卡片底部固定一行 `内容来自 minecraft.wiki · CC BY-NC-SA 3.0`，**禁止移除** |
-| **NC 非商用** | AMCL 当前 GitHub 开源 / 不上架商店 / 无内购 / 无广告，符合 NC。⚠️ **未来若商业化必须移除本服务或换源** —— 详见 ROADMAP |
-| **SA 相同方式共享** | 仅"嵌入展示"该数据，AMCL 主代码协议不变；CREDITS.md 这条声明本身即为 SA 履行 |
-
-### ⚠️ 商业化 trip-wire（开发者请读）
-
-如果未来计划：
-- 上华为应用市场以**任何收费形式**（含付费下载、内购、订阅）
-- 集成广告 SDK（含开屏 / 横幅 / 激励视频）
-- 提供企业 / 团队付费 SKU
-- 将 AMCL 整体作为收费产品的一部分捆绑销售
-
-**任一项落地前**必须：
-1. 移除 `feature_core/src/main/ets/version/VersionMetaService.ets` + `VersionConfigPanel` 的「版本说明」卡片
-2. 或换数据源（自维护本地静态 JSON / 接 Mojang 官方 API 等无 NC 限制源）
-3. 同步更新本文件 + ROADMAP 关闭该 trip-wire
-
-不这么做就构成对 CC NC 条款的违反。
-
-### 字段使用范围
-
-仅取**英文 intro 段落纯文本**（一两句概要，发版日期 / 主要新增）。不取：
-- 完整 changelog（版权层面更敏感，且体积大）
-- 截图 / 渲染图（图片协议 `License Mojang` 比文字更严）
-- 用户编辑历史 / 评论
-
+版本说明文字来自社区维护的 Minecraft Wiki（https://minecraft.wiki/），按 CC BY-NC-SA 3.0 提供。版本详情页展示英文简介摘要，使用本机缓存。原文及许可见对应词条和 https://creativecommons.org/licenses/by-nc-sa/3.0/ 。
 
 来源：prebuilt/mobileglues/mg_src/LICENSE
 

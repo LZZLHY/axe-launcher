@@ -1858,7 +1858,7 @@ struct Index {
   }
 
   /**
-   * 当前激活的 .minecraft 根（沙箱 filesDir/.minecraft 或外部 Download/com.lzzlhy.xingdu.launcher/.minecraft）。
+   * 当前激活的 .minecraft 根（沙箱 filesDir/.minecraft 或外部 Download/com.lzzlhy.axe.launcher/.minecraft）。
    * 全页所有 .minecraft 路径的唯一来源。storageLocation 变化时 @State 触发 build → 各处自动更新。
    */
   private mcRoot(): string {
@@ -1978,7 +1978,7 @@ struct Index {
         this.deployRuntimeIfIdle_()
         this.scanVersions()
         this.updateJdkReadyState()
-        this.toast_('已切换到' + (target === StorageLocation.EXTERNAL ? '外部存储 (Download/com.lzzlhy.xingdu.launcher)' : '沙箱存储'))
+        this.toast_('已切换到' + (target === StorageLocation.EXTERNAL ? '外部存储 (Download/com.lzzlhy.axe.launcher)' : '沙箱存储'))
       }).then((saved: boolean): void => { report(saved ? 'saved' : 'unconfirmed'); });
     }
 
@@ -2459,7 +2459,7 @@ struct Index {
     });
   }
 
-  /** 星渡只有正常游戏入口。商店包的外发动作不注册到页面或系统服务。 */
+  /** 斧头启动器只有正常游戏入口。商店包的外发动作不注册到页面或系统服务。 */
   private refreshStoreManager_(_force: boolean = false): void {
     this.storeManagerStatus_ = ''
   }
@@ -2489,7 +2489,7 @@ struct Index {
       } else if (testNapi.desktopGameProcessState(this.context.filesDir, 0) === 1) {
         // 现有跨进程锁只告知被占用，没有返回持锁活动身份；定向操作不能认领任意现存子进程。
         if (observer!==undefined) { observer.stop('blocked','existing-session-identity-unverified'); return false }
-        await this.context.startAbility({ bundleName: 'com.lzzlhy.xingdu.launcher', abilityName: 'GameAbility' })
+        await this.context.startAbility({ bundleName: 'com.lzzlhy.axe.launcher', abilityName: 'GameAbility' })
         return true
       } else { observer?.stop('blocked','existing-session-ended'); this.safeToast_('原游戏会话已结束'); this.refreshStoreManager_(true); return false }
     } catch (error) { observer?.stop('unknown','focus-outcome-unknown'); this.safeToast_('无法返回游戏：' + (error as Error).message); return false }
@@ -3011,7 +3011,7 @@ struct Index {
       if (existingGame < 0) throw new Error('无法核验现有游戏进程，请稍后重试')
       if (existingGame === 1) {
         if (observer!==undefined) { observer.stop('blocked','existing-session-identity-unverified'); return }
-        const focusWant: Want = { bundleName: 'com.lzzlhy.xingdu.launcher', abilityName: 'GameAbility' }
+        const focusWant: Want = { bundleName: 'com.lzzlhy.axe.launcher', abilityName: 'GameAbility' }
         await this.context.startAbility(focusWant)
         return
       }
@@ -3061,7 +3061,7 @@ struct Index {
         'activityId': launchActivityId
       }
       let want: Want = {
-        bundleName: 'com.lzzlhy.xingdu.launcher',
+        bundleName: 'com.lzzlhy.axe.launcher',
         abilityName: 'GameAbility',
         parameters: wantParams
       };
@@ -3207,7 +3207,7 @@ struct Index {
             return
           }
           const returnParameters: Record<string, number> = { 'gameExitActivityId': activityId }
-          const returnWant: Want = { bundleName: 'com.lzzlhy.xingdu.launcher', abilityName: 'EntryAbility',
+          const returnWant: Want = { bundleName: 'com.lzzlhy.axe.launcher', abilityName: 'EntryAbility',
             parameters: returnParameters }
           // onNewWant 与 onForeground 都复用 Entry 的退出恢复入口；这里只请求 UI，不写历史终态。
           this.context.startAbility(returnWant).then((): void => {
@@ -3405,7 +3405,7 @@ struct Index {
 
   /** 当前工作树没有可安装的远程分发渠道。 */
   private checkForUpdate(): void {
-    this.safeToast_('星渡目前只提供源码，请到项目仓库查看变更。')
+    this.safeToast_('斧头启动器目前只提供源码，请到项目仓库查看变更。')
   }
 
   private showUpdateDialog(_m: UpdateManifest, _manual: boolean = true): void {
@@ -3514,12 +3514,12 @@ struct Index {
     }
   }
 
-  /** 星渡不会通过运行时提示切换到其他应用的安装包。 */
+  /** 斧头启动器不会通过运行时提示切换到其他应用的安装包。 */
   private showRuntimeHostRequirement_(majors: string[]): boolean {
     const repo = RuntimeCatalogRepository.instance(this.context)
     const needs = RuntimeAppDependency.requirements(repo, majors)
     if (needs.length === 0) return false
-    this.jdkCatalogStatus = '该运行环境需要更新的星渡版本，请选择兼容当前版本的 Java 运行环境。'
+    this.jdkCatalogStatus = '该运行环境需要更新的斧头启动器版本，请选择兼容当前版本的 Java 运行环境。'
     this.safeToast_(this.jdkCatalogStatus)
     return true
   }
@@ -3673,7 +3673,7 @@ struct Index {
         onWillAppear: (): void => { this.dockBehavior_?.dialog(true) }, onDidDisappear: (): void => { this.dockBehavior_?.dialog(false) },
         builder:UpdateDialog({ theme:this.theme,title:required ? '需要修复 Java 运行环境' : 'JDK 更新',
           reminderLevel:required ? UpdateReminderLevel.REQUIRED : UpdateReminderLevel.NORMAL,
-          requiredNotice:{ reason:'检测到旧 JDK 与当前星渡 不兼容，需要完成兼容修复。',
+          requiredNotice:{ reason:'检测到旧 JDK 与当前斧头启动器 不兼容，需要完成兼容修复。',
             consequence:'修复前，使用这些 JDK 的游戏无法启动。游戏与存档会保留。',exitLabel:'暂不启动游戏' },
           onDismissGuardReady:(guard: () => boolean): void => { allowDismiss = guard; },
           actionLabel:required ? (hasRepairDownload ? '修复所选 JDK' : '重新检查修复包') : '更新所选 JDK',
@@ -3984,8 +3984,8 @@ struct Index {
     const cache = getMetadataCacheStore();
     const mr = new ModrinthRepository(dm, cache, (): ModrinthSourceMode => resolveModrinthSourcePreference(
       this.modSource, getModrinthSourceMode(), getRelayClient().isEnabled()),
-      'Xingdu/mod-install', (): boolean => this.cacheRemoteMeta);
-    const cf = new CurseForgeRepository(dm, cache, 'Xingdu/mod-install', (): boolean => true, (): boolean => this.cacheRemoteMeta,
+      'AxeLauncher/mod-install', (): boolean => this.cacheRemoteMeta);
+    const cf = new CurseForgeRepository(dm, cache, 'AxeLauncher/mod-install', (): boolean => true, (): boolean => this.cacheRemoteMeta,
       () => resolveCurseForgeFileSourcePreference(this.modSource, getRelayClient().isEnabled()));
     const request: ModInstallRequest = { mcDir: mcDir, versionId: versionName, versionIsolation: isolation,
       root: fabricApi, title: 'Fabric API', router: new ModSourceRouter([mr, cf]), optionalIds: [] };

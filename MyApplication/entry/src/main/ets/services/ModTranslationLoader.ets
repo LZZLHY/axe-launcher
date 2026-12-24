@@ -1,4 +1,4 @@
-/** 星渡只从随包资源装载模组和整合包译名，不连接上游应用服务。 */
+/** 斧头启动器只从随包资源装载模组和整合包译名，不连接上游应用服务。 */
 
 import { common } from '@kit.AbilityKit';
 import { util } from '@kit.ArkTS';

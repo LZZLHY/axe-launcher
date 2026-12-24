@@ -125,7 +125,7 @@ export async function fetchVersionMeta(versionId: string): Promise<VersionMetaRe
       readTimeout: FETCH_TIMEOUT_MS,
       header: {
         // 礼貌的 UA，含项目名 / 版本 / 联系方式（Wiki API 礼仪）
-        'User-Agent': APP_NAME + '/' + APP_VERSION + ' (https://github.com/LZZLHY/xingdu-launcher; minecraft launcher)',
+        'User-Agent': APP_NAME + '/' + APP_VERSION + ' (https://github.com/LZZLHY/axe-launcher; minecraft launcher)',
         'Accept': 'application/json',
       } as Record<string, string>,
     });

@@ -55,14 +55,14 @@ export const VULKAN_MIN_MC_VERSION = '26.2'
 export const VULKAN_264_REFERENCE_VERSION: string = '26.4-snapshot-1'
 export const VULKAN_264_REQUIREMENT_ID: string = 'minecraft-26.4-snapshot1-sdl-vulkan-v1'
 
-// 星渡使用独立的包、存档目录和项目主页。不会查询原项目的更新清单。
-export const APP_NAME = '星渡'
+// 斧头启动器使用独立的包、存档目录和项目主页。不会查询原项目的更新清单。
+export const APP_NAME = '斧头启动器'
 export const APP_VERSION = '0.1.0-pre1'
-export const APP_FULL_NAME = 'Xingdu Launcher'
+export const APP_FULL_NAME = 'Axe Launcher'
 export const BRAND_DISCLAIMER =
-  '星渡由 LZZLHY 维护，是基于 AMCL 公开代码的独立开源启动器。它不是 Minecraft 官方产品，' +
+  '斧头启动器由 LZZLHY 维护，是基于 AMCL 公开代码的独立开源启动器。它不是 Minecraft 官方产品，' +
   '与 Mojang 或 Microsoft 无关联，未经其批准。请使用拥有 Java 版许可的微软账户。'
-export const APP_REPO_URL = 'https://github.com/LZZLHY/xingdu-launcher'
+export const APP_REPO_URL = 'https://github.com/LZZLHY/axe-launcher'
 export const AUTHOR_EMAIL = '3185300855@qq.com'
 export const QQ_GROUP_ID = ''
 // 旧接口只作内部类型兼容。远程消息、日志、赞助、安装器和自动更新均不提供。
@@ -71,7 +71,7 @@ export const SPONSOR_PAGE_URL: string = ''
 export const FEEDBACK_PAGE_URL = APP_REPO_URL + '/issues'
 export const DOCS_INSTALL_URL = APP_REPO_URL + '/blob/main/docs/build.md'
 export const DOCS_INSTALL_FALLBACK_URL = DOCS_INSTALL_URL
-export const DOCS_NO_JIT_URL = APP_REPO_URL + '/blob/main/docs/build.md#jit'
+export const DOCS_NO_JIT_URL = APP_REPO_URL + '/blob/main/docs/build.md'
 export const DOCS_NO_JIT_FALLBACK_URL = DOCS_NO_JIT_URL
 export const PRIVACY_POLICY_URL = APP_REPO_URL + '/blob/main/PRIVACY.md'
 export const UPDATE_MANIFEST_URLS: string[] = []
@@ -137,16 +137,16 @@ export const FONT_SIZE_SMALL = 12
 export const FONT_SIZE_TINY = 11
 export const FONT_SIZE_MICRO = 10
 
-// 星渡目前指定同一维护者个人目录中的注册。它在微软授权页仍显示 AMCL Launcher。
+// Axe Launcher 使用项目专属微软公共客户端，仅通过微软设备授权取得用户同意。
 // 未取得 Minecraft Services 白名单资格；注册或微软同意本身均不代表具有游戏服务权限。
-export const MSA_CLIENT_ID: string = '51d114e8-f13f-4442-a4d0-f6b8a15dbd3b'
-export const MSA_DISPLAY_NAME: string = 'AMCL Launcher'
+export const MSA_CLIENT_ID: string = 'f6bcb18b-a417-4676-8eac-cf4d513ad5f3'
+export const MSA_DISPLAY_NAME: string = 'Axe Launcher'
 export function hasMicrosoftClient(): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(MSA_CLIENT_ID) &&
     MSA_CLIENT_ID !== '00000000-0000-0000-0000-000000000000'
 }
 export function requireMicrosoftClient(): void {
-  if (!hasMicrosoftClient()) throw new Error('星渡尚未配置有效的微软应用 ID，无法登录或启动游戏。')
+  if (!hasMicrosoftClient()) throw new Error('斧头启动器尚未配置有效的微软应用 ID，无法登录或启动游戏。')
 }
 export const MSA_REDIRECT_URI = 'https://login.live.com/oauth20_desktop.srf'
 export const MSA_SCOPE = 'XboxLive.signin offline_access'

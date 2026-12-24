@@ -28,7 +28,7 @@ export class DiagnosticBundle {
   /** 组装环境信息头。设备/系统自动取；版本类信息由调用方传入。 */
   static buildEnvHeader(env?: DiagnosticEnv): string {
     let lines: string[] = [];
-    lines.push('===== 星渡 诊断信息 =====');
+    lines.push('===== 斧头启动器 诊断信息 =====');
     lines.push('时间: ' + new Date().toISOString());
     try {
       let dev = (deviceInfo.marketName && deviceInfo.marketName.length > 0)
@@ -53,7 +53,7 @@ export class DiagnosticBundle {
    */
   static assemble(env: DiagnosticEnv | undefined, launcherLog: string, gameLog: string): string {
     let s = DiagnosticBundle.buildEnvHeader(env);
-    s += '\n\n===== 星渡 启动器日志 (amcl_launcher.log) =====\n';
+    s += '\n\n===== 斧头启动器日志 (amcl_launcher.log) =====\n';
     s += (launcherLog && launcherLog.length > 0) ? launcherLog : '(无启动器日志)';
     s += '\n\n===== MC 游戏日志 (mc_output.log) =====\n';
     s += (gameLog && gameLog.length > 0) ? gameLog : '(无游戏日志 / 本次未启动游戏)';

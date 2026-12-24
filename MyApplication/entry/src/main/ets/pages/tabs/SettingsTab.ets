@@ -99,7 +99,7 @@ export struct SettingsTab {
   @Prop storageLocation: string = 'sandbox'
   /** 父层的 isExternalSupported 能力；手机目录准备和平板授权仍由父层切换流程完成。 */
   @Prop externalAvailable: boolean = false
-  /** 外部根路径提示文案（如 /storage/Users/currentUser/Download/com.lzzlhy.xingdu.launcher/.minecraft） */
+  /** 外部根路径提示文案（如 /storage/Users/currentUser/Download/com.lzzlhy.axe.launcher/.minecraft） */
   @Prop externalPathHint: string = ''
   @Prop modSource: string = 'auto'
   @Prop cacheRemoteMeta: boolean = true
@@ -1245,10 +1245,10 @@ export struct SettingsTab {
       if (this.phoneLandscape_()) {
         Row({ space: 10 }) {
           Text('设置').fontSize(22).fontWeight(600).fontColor(this.theme.textPrimary);
-          Text('星渡').fontSize(13).fontWeight(600).fontColor(this.theme.actionText);
+          Text('斧头启动器').fontSize(13).fontWeight(600).fontColor(this.theme.actionText);
         }.width('100%').constraintSize({ minHeight: 36 }).padding({ left: 12 });
       } else {
-        Text('星渡').fontSize(14).fontWeight(600).fontColor(this.theme.actionText).width('100%').padding({ left: 12 });
+        Text('斧头启动器').fontSize(14).fontWeight(600).fontColor(this.theme.actionText).width('100%').padding({ left: 12 });
         Text('设置').fontSize(28).fontWeight(600).fontColor(this.theme.textPrimary).width('100%').padding({ left: 12 });
       }
       this.SettingsHeaderAccessory_();
@@ -1258,7 +1258,7 @@ export struct SettingsTab {
           ForEach(this.availableSections_(), (section: SettingsSection) => {
             this.SidebarCategory_(section);
           }, (section: SettingsSection): string => section.id);
-          SettingsValueRow({ title: '关于星渡', showIcon: true, icon: AppIconName.Info, theme: this.theme,
+          SettingsValueRow({ title: '关于斧头启动器', showIcon: true, icon: AppIconName.Info, theme: this.theme,
             value: !this.phoneLandscape_() && this.hasUpdate && !DistributionPolicy.isStore() ? '有更新' : '', actionValue: true,
             onAction: (): void => { this.openPage_('pages/AboutPage'); } });
           if (this.phoneLandscape_()) this.LedgerButton_();
@@ -1324,7 +1324,7 @@ export struct SettingsTab {
           // 设置页只提供全局政策；每版本覆盖由该版本详情固定绑定身份后编辑。
           GameResolutionSettings({ theme: this.theme, visible: this.visible });
         } else this.Support_();
-        Text('星渡 ' + APP_VERSION).fontSize(14).fontColor(this.theme.textSecondary)
+        Text('斧头启动器 ' + APP_VERSION).fontSize(14).fontColor(this.theme.textSecondary)
           .width('100%').textAlign(TextAlign.Center).padding({ top: 8 });
       }.width('100%').padding({ left: this.phoneLandscape_() ? 8 : 16, right: 16,
         top: this.phoneLandscape_() ? 4 : 12, bottom: floatingDockReserveHeight(this.bottomSafeHeight) + 24 });
@@ -1429,7 +1429,7 @@ export struct SettingsTab {
     SettingsValueRow({ title: '日志与支持', description: '日志保留、网络检测与帮助', showIcon: true, icon: AppIconName.Help,
       theme: this.theme, onAction: (): void => { this.selectSection_('logs'); } });
     SettingsDivider({ theme: this.theme });
-    SettingsValueRow({ title: '关于星渡', description: '版本信息与联系方式', showIcon: true, icon: AppIconName.Info,
+    SettingsValueRow({ title: '关于斧头启动器', description: '版本信息与联系方式', showIcon: true, icon: AppIconName.Info,
       value: this.hasUpdate && !DistributionPolicy.isStore() ? '有新版本' : '', actionValue: true,
       theme: this.theme, onAction: (): void => { this.openPage_('pages/AboutPage'); } });
   }
@@ -1816,7 +1816,7 @@ export struct SettingsTab {
   }
   @Builder
   private HelpContent_() {
-    SettingsValueRow({ title: '构建说明', description: '从公开源码构建星渡', showIcon: true, icon: AppIconName.Download,
+    SettingsValueRow({ title: '构建说明', description: '从公开源码构建斧头启动器', showIcon: true, icon: AppIconName.Download,
       theme: this.theme, controlId: 'settings-item-install-help', highlighted: this.highlightedItem === 'install-help',
       onLayout: (): void => { this.locateItem_('install-help'); }, onAction: (): void => { this.openHelp_(true); } });
     SettingsDivider({ theme: this.theme });

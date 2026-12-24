@@ -1,4 +1,4 @@
-name: Xingdu source and account checks
+name: Axe source and account checks
 on:
   push:
     branches: [main]

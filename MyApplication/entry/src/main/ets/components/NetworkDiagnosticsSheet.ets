@@ -107,7 +107,7 @@ export struct NetworkDiagnosticsSheet {
   private async copyReport_(): Promise<boolean> {
     if (!this.report || this.running || this.copyPending_) return false
     let lines: string[] = []
-    lines.push('星渡 网络检测报告')
+    lines.push('斧头启动器 网络检测报告')
     lines.push('结论：' + this.report.title)
     lines.push(this.report.summary)
     lines.push('---')

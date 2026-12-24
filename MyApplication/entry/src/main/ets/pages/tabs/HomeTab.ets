@@ -262,11 +262,13 @@ export struct HomeTab {
       Row({ space: 9 }) {
         this.PageHeader()
         if (this.layout.width > 290) {
-          Text('星渡')
-            .fontSize(this.layout.compact ? 19 : 22).fontWeight(FontWeight.Bold)
+          Text('斧头启动器')
+            .fontSize(this.layout.compact ? 19 : 21).fontWeight(FontWeight.Bold)
+            .maxLines(1).minFontSize(14).maxFontSize(this.layout.compact ? 19 : 21)
+            .textOverflow({ overflow: TextOverflow.Ellipsis })
             .fontColor(this.plain ? this.theme.textPrimary : (this.light === 3 ? '#F4F9FF' : '#103343'))
         }
-      }.height(this.layout.header).accessibilityGroup(true).accessibilityText('星渡，首页概览')
+      }.height(this.layout.header).accessibilityGroup(true).accessibilityText('斧头启动器，首页概览')
       .focusable(true).onClick(() => { this.overview = true })
       if (!this.layout.sidePanel) {
         Blank()
@@ -585,22 +587,22 @@ export struct HomeTab {
   @Builder
   PageHeader() {
     Row() {
-      // 星帆图标在启动覆盖层结束时接管同一位置。
+      // 斧头图标在启动覆盖层结束时接管同一位置。
       Row({ space: 10 }) {
         Stack() {
           Column()
             .width(36)
             .height(36)
-            .backgroundColor('#112D4D')
+            .backgroundColor('#103536')
             .borderRadius(10)
             .shadow({ radius: this.theme.cardShadowRadius, color: this.theme.cardShadowColor })
-          Image($r('app.media.xingdu_mark'))
+          Image($r('app.media.axe_mark'))
             .width(36)
             .height(36)
             .objectFit(ImageFit.Contain)
             .interpolation(ImageInterpolation.High)
             .syncLoad(true)
-            // 透明不会撤掉布局节点，归位目标在准备期间即可测量；白色圆角底始终保留。
+            // 透明不会撤掉布局节点，归位目标在准备期间即可测量；圆角底始终保留。
             .opacity(this.startupHandoffPending ? 0 : 1)
             .onAreaChange((_oldArea: Area, area: Area): void => {
               this.reportStartupAxeRect_(area);

@@ -715,7 +715,7 @@ export class GameSessionHost {
       const context: common.UIAbilityContext | undefined = this.context
       if (context === undefined) throw new Error('LauncherRestartContextUnavailable')
       // 正常退游重启不增加主动打开次数；该字段不授予任何游戏或更新权限。
-      const want: Want = { bundleName: 'com.lzzlhy.xingdu.launcher', abilityName: 'EntryAbility', parameters: { 'amclReturnFromGame': true } }
+      const want: Want = { bundleName: 'com.lzzlhy.axe.launcher', abilityName: 'EntryAbility', parameters: { 'amclReturnFromGame': true } }
       try {
         AppLogger.info('GameSession', 'PHONE_GAME_RESTART_REQUEST activity=' + this.activityId
           + ' api=' + api + ' context=' + (api >= 22 ? 'UIAbility' : 'Application'), LOG_DOMAIN_LAUNCH)
@@ -769,7 +769,7 @@ export class GameSessionHost {
         try {
           if (this.context === undefined) throw new Error('Game context unavailable')
           const parameters: Record<string, number> = { 'gameExitActivityId': this.activityId }
-          const want: Want = { bundleName: 'com.lzzlhy.xingdu.launcher', abilityName: 'EntryAbility', parameters: parameters }
+          const want: Want = { bundleName: 'com.lzzlhy.axe.launcher', abilityName: 'EntryAbility', parameters: parameters }
           this.context.startAbility(want).then((): void => {
             if (settled) return
             original.completed = true; original.reason = ''; this.logOutcome('exit-readiness')

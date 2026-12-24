@@ -9,16 +9,16 @@
  * 由产品层 Index 在 aboutToAppear 判定（未同意 → 盖一层全屏遮罩弹窗）。
  *   - 「同意并继续」：落盘 privacyAgreed=true，关闭弹窗，正常进入。
  *   - 「不同意并退出」：终止应用（terminateSelf）。
- *   - 完整政策：商店进入随包本地文本页，其他渠道保留原浏览器入口。
+ *   - 完整政策始终使用随包文本，首次阅读不依赖网络。
  *
  * 纯展示组件：状态（是否已同意）与持久化由 Index + PreferenceManager 管，
- * 本组件只发 onAgree / onDisagree 回调，并按渠道打开本地阅读页或原浏览器入口。
+ * 本组件只发 onAgree / onDisagree 回调，并打开本地阅读页。
  */
 
 import { common, Want } from '@kit.AbilityKit';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { ThemeColors, DistributionPolicy } from 'commons';
+import { ThemeColors } from 'commons';
 import { PRIVACY_POLICY_URL, BRAND_DISCLAIMER } from 'commons';
 
 const TAG = 'PrivacyConsentDialog';
@@ -37,8 +37,7 @@ export struct PrivacyConsentDialog {
     } catch (e) {
       hilog.error(0x0000, TAG, 'open policy failed: %{public}s', (e as BusinessError).message);
       try {
-        this.getUIContext().getPromptAction().showToast({ message: DistributionPolicy.isStore()
-          ? '暂时无法打开本地隐私政策，请重试' : '无法打开浏览器，请手动访问 ' + PRIVACY_POLICY_URL, duration: 2500 });
+        this.getUIContext().getPromptAction().showToast({ message: '无法打开本地隐私说明，可访问 ' + PRIVACY_POLICY_URL, duration: 2500 });
       } catch (_) { /* */ }
     }
   }
@@ -53,10 +52,10 @@ export struct PrivacyConsentDialog {
 
         Scroll() {
           Column({ space: 10 }) {
-            Text('欢迎使用星渡。在使用前，请阅读并同意我们的隐私政策。')
+            Text('欢迎使用斧头启动器。在使用前，请阅读并同意我们的隐私政策。')
               .fontSize(14).fontColor(this.theme.textPrimary).width('100%')
 
-            Text('星渡将登录凭据加密保存在本机。登录和启动会连接微软、Xbox 与 Minecraft 服务。下载游戏、运行环境和模组时，会连接对应的资源提供方。')
+            Text('斧头启动器将登录凭据加密保存在本机。登录和启动会连接微软、Xbox 与 Minecraft 服务。下载游戏、运行环境和模组时，会连接对应的资源提供方。')
               .fontSize(13).fontColor(this.theme.textSecondary).lineHeight(20).width('100%')
 
             Text('为运行内嵌的 OpenJDK，本应用在平板 / 2in1 设备上申请「可写可执行内存（JIT）」系统权限（ohos.permission.kernel.ALLOW_WRITABLE_CODE_MEMORY，静默授予、不弹窗），用于提升 Java 运行效率。')

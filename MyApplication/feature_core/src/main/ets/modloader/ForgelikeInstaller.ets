@@ -398,7 +398,7 @@ export class ForgelikeInstaller {
       let headline = profile.loaderName + ' 安装失败';
       if (installRc <= -117) {
         headline = profile.loaderName + ' 安装失败（JVM 崩溃，疑似缺 JIT 权限）。\n'
-          + '请前往：设置 → 应用和元服务 → 星渡 → 权限 → 开启“允许可写代码内存”';
+          + '请前往：设置 → 应用和元服务 → 斧头启动器 → 权限 → 开启“允许可写代码内存”';
       } else if (!filesOk) {
         headline = profile.loaderName + ' 安装失败（产物不完整）';
       }

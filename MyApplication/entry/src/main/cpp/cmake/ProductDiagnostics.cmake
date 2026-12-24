@@ -1,7 +1,7 @@
 # Product identity is independent from optimization/debug information.
 set(AMCL_BUILD_PRODUCT "" CACHE STRING "AMCL product identity (required)")
 if(NOT AMCL_BUILD_PRODUCT STREQUAL "default")
-    message(FATAL_ERROR "Only Xingdu's universal product can be built")
+    message(FATAL_ERROR "Only Axe's universal product can be built")
 endif()
 set(AMCL_DEVELOPER_DIAGNOSTICS OFF)
 if(MC_OHOS_BUILD_TESTS STREQUAL "AUTO")

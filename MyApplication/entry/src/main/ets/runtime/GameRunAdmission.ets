@@ -1,7 +1,7 @@
 /**
  * store新游戏准入。偏好负责用户的持久选择，私有原子记录负责跨进程即时撤销。
  * child从经验证的启动票据取得epoch/revision，并在JVM派发前重读磁盘；不把冻结偏好
- * 当实时授权。星渡先核对配置，再在游戏页验证实际许可，现有会话返回和退出不受影响。
+ * 当实时授权。斧头启动器先核对配置，再在游戏页验证实际许可，现有会话返回和退出不受影响。
  */
 import { MessageLifecycle } from '../announcements/MessageLifecycle';
 import { common } from '@kit.AbilityKit';

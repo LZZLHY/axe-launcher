@@ -51,7 +51,7 @@ export function canonicalLogShareUrl(apiBase: string, id: string): string {
   return (apiBase === BASE ? LOGSHARE_WEB_BASE : LOGSHARE_BACKUP_WEB_BASE) + '/' + id;
 }
 export function logShareSourceLabel(url: string): string {
-  return logShareInstanceForUrl(url) === BASE ? 'LogShare 官方' : '星渡 备用服务';
+  return logShareInstanceForUrl(url) === BASE ? 'LogShare 官方' : '斧头启动器 备用服务';
 }
 function isAllowedInstance(_base: string): boolean { return false; }
 export interface LogShareAttempt extends LogShareErrorResult { apiBaseUrl: string; }
@@ -461,7 +461,7 @@ async function gzipShareJson_(text: string): Promise<ArrayBuffer | undefined> {
 /** 统一的 JSON 请求。 */
 async function postJson(path: string, bodyJson: string, apiBase: string = BASE,
   requestLimit: number = LOGSHARE_LOCAL_JSON_SAFE_CAP_BYTES): Promise<string> {
-  throw new Error('星渡只支持在设备上导出已脱敏的日志');
+  throw new Error('斧头启动器只支持在设备上导出已脱敏的日志');
 }
 
 /** 统一的 GET 请求。 */
@@ -839,7 +839,7 @@ export async function getInsights(id: string, apiBase: string = BASE, filename?:
  * 当前文档路径为 `/v1/log/{id}`，Authorization 使用 Bearer token。
  */
 export async function deleteLogs(ids: string[], token: string, apiBase: string = BASE): Promise<LogShareDeleteResult> {
-  return { ok: false, deleted: [], failed: [], error: '星渡没有云端日志记录' };
+  return { ok: false, deleted: [], failed: [], error: '斧头启动器没有云端日志记录' };
 }
 
 /** 只接受完整、正整数的限额；出现任意新版字段时必须完整采用新版模型。 */

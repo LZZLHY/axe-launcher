@@ -101,7 +101,7 @@ export async function runPhoneStorageProbe(context: common.UIAbilityContext): Pr
   let lines: string[] = [];
   const add = (s: string): void => { lines.push(s); };
 
-  add('=== 星渡 手机端沙箱外存储探针 (picker DOWNLOAD + 持久化) ===');
+  add('=== 斧头启动器 手机端沙箱外存储探针 (picker DOWNLOAD + 持久化) ===');
 
   // 0) 设备能力
   let tabletSilent = false;
@@ -121,7 +121,7 @@ export async function runPhoneStorageProbe(context: common.UIAbilityContext): Pr
 
   // 1) 复用分支：已存 URI/路径 → 直接 native 复测（**不依赖 activate**，验证跨重启可访问性）
   //    实测发现 persist/activate 在本机报 Operation not permitted，但 picker 返回的是应用
-  //    **包名文件夹**(Download/com.lzzlhy.xingdu.launcher)；怀疑是「所有权式」访问而非 picker 临时授权。
+  //    **包名文件夹**(Download/com.lzzlhy.axe.launcher)；怀疑是「所有权式」访问而非 picker 临时授权。
   //    所以重启后即使 activate 失败，也要直接拿缓存路径让 native 试访问——这才是真正的判据。
   let stored: string = AppStorage.get<string>(STORE_KEY_URI) ?? '';
   let storedPath: string = AppStorage.get<string>(STORE_KEY_PATH) ?? '';

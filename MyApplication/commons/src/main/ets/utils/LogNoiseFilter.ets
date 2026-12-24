@@ -59,7 +59,7 @@ const NOISE_RULES: LogNoiseRule[] = [
   {
     id: 'lwjgl-native-version-selfcheck',
     needle: 'incompatible java and native library versions',
-    reason: '星渡 在 OHOS 上统一打包定制 LWJGL 并替换官方 jar，LWJGL 自带的 jar↔native '
+    reason: '斧头启动器 在 OHOS 上统一打包定制 LWJGL 并替换官方 jar，LWJGL 自带的 jar↔native '
       + '配对自检必然告警；游戏照常运行（真机每局出现约 5 次）',
     dropStack: false,
   },
@@ -151,7 +151,7 @@ const NOISE_RULES: LogNoiseRule[] = [
   {
     id: 'glfw-diag-poll',
     needle: '[glfw-diag] poll#',
-    reason: '星渡 自己的每帧诊断输出，纯噪声（native 侧已过滤一部分，这里兜底）',
+    reason: '斧头启动器 自己的每帧诊断输出，纯噪声（native 侧已过滤一部分，这里兜底）',
     dropStack: false,
   },
   {

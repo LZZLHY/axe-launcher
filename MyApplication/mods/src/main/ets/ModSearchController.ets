@@ -169,7 +169,7 @@ export function describeSearchFailureForUser(
   }
   if (kind === ModRepoErrorKind.PARSE) {
     // 这一层才是产品缺陷：上游改了响应结构，AMCL 需要跟着改（契约 §4.3 第 4 层）。
-    return '上游返回的数据格式无法识别，可能是接口改版了。这是 星渡 需要修复的问题。';
+    return '上游返回的数据格式无法识别，可能是接口改版了。这是 斧头启动器 需要修复的问题。';
   }
   if (kind === ModRepoErrorKind.UNSUPPORTED) {
     return '当前数据源不支持这个操作。';

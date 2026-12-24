@@ -1,4 +1,4 @@
-/** 星渡既不向第三方镜像请求原版文件，也不接受旧偏好降级。 */
+/** 斧头启动器既不向第三方镜像请求原版文件，也不接受旧偏好降级。 */
 import { DownloadManager } from './DownloadManager';
 
 export function setMcSourcePreference(_mode: string): void {}

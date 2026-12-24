@@ -1,6 +1,6 @@
-/** 星渡开屏只接收宿主就绪信号，不用动画计时替代业务初始化。 */
+/** 斧头启动器开屏只接收宿主就绪信号，不用动画计时替代业务初始化。 */
 import { FrameCallback } from '@kit.ArkUI';
-import { SAIL_ASSEMBLY_MS, SailFrame, StarSailScene } from './StarSailScene';
+import { AXE_MARK_ASSEMBLY_MS, AxeMarkFrame, AxeMarkScene } from './AxeMarkScene';
 import { StartupAssemblyClock, StartupTargetRect } from './StartupTypes';
 
 /**
@@ -59,8 +59,8 @@ export struct StartupSplash {
   @State private firstFrameVisible_: boolean = false;
   @State private exitingUi_: boolean = false;
   private context_: CanvasRenderingContext2D = new CanvasRenderingContext2D(new RenderingContextSettings(true));
-  private scene_: StarSailScene = new StarSailScene();
-  private frame_: SailFrame = new SailFrame();
+  private scene_: AxeMarkScene = new AxeMarkScene();
+  private frame_: AxeMarkFrame = new AxeMarkFrame();
   private pendingFrame_: StartupFrameCallback | undefined = undefined;
   private mounted_: boolean = false;
   private canvasReady_: boolean = false;
@@ -174,7 +174,7 @@ export struct StartupSplash {
       return;
     }
     this.elapsedMs_ = this.assemblyClock_.advance(delta, this.foregroundMs_, this.ready,
-      this.failed, this.reducedMotion, SAIL_ASSEMBLY_MS);
+      this.failed, this.reducedMotion, AXE_MARK_ASSEMBLY_MS);
     // 回调发生在上一运动帧之后，昂贵准备不会抢在第一块入屏之前运行。
     if (this.firstMovementPassed_ && !this.firstCallbackSent_) {
       this.firstCallbackSent_ = true;
@@ -184,7 +184,7 @@ export struct StartupSplash {
         return;
       }
     }
-    const assemblyDone: boolean = this.reducedMotion ? this.elapsedMs_ >= 160 : this.elapsedMs_ >= SAIL_ASSEMBLY_MS;
+    const assemblyDone: boolean = this.reducedMotion ? this.elapsedMs_ >= 160 : this.elapsedMs_ >= AXE_MARK_ASSEMBLY_MS;
     if (this.exitStartedMs_ < 0 && this.assemblyClock_.canReveal(
       assemblyDone && this.ready && !this.failed, this.sceneReady, this.foregroundMs_)) {
       this.exitStartedMs_ = this.elapsedMs_;
@@ -220,7 +220,7 @@ export struct StartupSplash {
   }
 
   /**
-   * 背景独立清除并随收尾降低透明度，星帆仍保持不透明直到交给首页。无有效
+   * 背景独立清除并随收尾降低透明度，斧头仍保持不透明直到交给首页。无有效
    * 锚点（例如外部入口直达其它页面）时采用中心短淡出，不无限等待首页矩形。
    */
   private drawFrame_(): void {
@@ -235,7 +235,7 @@ export struct StartupSplash {
       ? Math.min(1, (this.foregroundMs_ - this.exitStartedForegroundMs_) / duration) : 0;
     this.context_.clearRect(0, 0, width, height);
     this.context_.globalAlpha = 1 - exit * exit * (3 - 2 * exit);
-    // 与全应用中性画布及系统启动资源一致，星帆颜色仍保持正式资产原样。
+    // 与全应用中性画布及系统启动资源一致，斧头颜色仍保持正式资产原样。
     this.context_.fillStyle = this.isDark ? '#081831' : '#F1F6FA';
     this.context_.fillRect(0, 0, width, height);
     this.context_.globalAlpha = 1;

@@ -1,7 +1,7 @@
 #requires -Version 7.2
 <#
 .SYNOPSIS
-Build and inspect an unsigned Xingdu Launcher HAP in a disposable Git checkout.
+Build and inspect an unsigned Axe Launcher HAP in a disposable Git checkout.
 #>
 [CmdletBinding()]
 param(

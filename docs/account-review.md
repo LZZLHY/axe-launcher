@@ -1,8 +1,20 @@
-# Xingdu Launcher · Sign-in and ownership checks
+# Axe Launcher · Microsoft sign-in and ownership checks
 
-Xingdu is an independent HarmonyOS NEXT launcher maintained by LZZLHY. It is based on the Microsoft-only public source of AMCL. It is not an official Minecraft product. Mojang and Microsoft have not approved it and are not affiliated with it.
+Axe Launcher (斧头启动器) is an independent, open-source HarmonyOS NEXT launcher maintained by LZZLHY. It is not an official Minecraft product. It is not approved by or associated with Mojang or Microsoft.
 
-**Current status.** This is source code only. The Microsoft public client ID is `51d114e8-f13f-4442-a4d0-f6b8a15dbd3b`. It belongs to the maintainer’s existing registration, which still appears as **AMCL Launcher** in the Microsoft consent flow. The previous application for this ID was not approved for the Minecraft Services allow list. Changing the product name does not grant access. No new authorization request has been submitted for Xingdu.
+**Scope of review.** This repository was previously named Xingdu Launcher. It derives from the Microsoft-only public source of AMCL. An earlier build referenced the maintainer’s AMCL registration. Requests for that earlier ID were not approved. The current source uses a separate public client exclusively for Axe Launcher. The [source history](provenance.md) explains these changes. This project does not inherit approval from any earlier registration.
+
+| Registration | Value |
+| --- | --- |
+| Application and Microsoft consent name | Axe Launcher |
+| Application (client) ID | `f6bcb18b-a417-4676-8eac-cf4d513ad5f3` |
+| HarmonyOS bundle | `com.lzzlhy.axe.launcher` |
+| Account type and protocol | Personal Microsoft accounts, OAuth 2.0 device authorization, public client with no client secret |
+| Requested sign-in scopes | `XboxLive.signin offline_access`. The latter lets Microsoft issue a refresh token. Every game launch still requires a live license check. |
+| Distribution | Source preview only. No Axe Launcher installer has been released. Minecraft Services access has not been approved. |
+| Contact | [LZZLHY](https://github.com/LZZLHY) · [Maintainer email](mailto:3185300855@qq.com) · [Privacy](../PRIVACY.md) |
+
+## Review the implementation
 
 | Check | Source and behavior |
 | --- | --- |
@@ -14,8 +26,14 @@ Xingdu is an independent HarmonyOS NEXT launcher maintained by LZZLHY. It is bas
 | Capes and skin | Only capes returned by the player’s official profile can be selected. [Texture loading](../MyApplication/entry/src/main/ets/components/AccountTextureLoader.ets) is restricted to the official texture service. Avatars are cropped locally. |
 | Downloads | [Source policy](../MyApplication/feature_core/src/main/ets/download/SourceProber.ets) and [downloader](../MyApplication/feature_core/src/main/ets/download/McDownloader.ets) restrict vanilla client and asset requests to the original services. The launcher does not ship a copy of the game. |
 
-The [host tests](../MyApplication/scripts/test-xingdu.mjs) and [ownership regression suite](../MyApplication/scripts/test-msa-ownership.mjs) use simulated responses. They cannot establish live API approval. See [build and verification](build.md) and [privacy](../PRIVACY.md).
+The [host tests](../MyApplication/scripts/test-axe.mjs) and [ownership regression suite](../MyApplication/scripts/test-msa-ownership.mjs) use simulated responses. They cannot establish live API approval. See [build and verification](build.md) and [privacy](../PRIVACY.md).
+
+## Verification
+
+Use a Git checkout of this repository. Run `node tools/verify.mjs`, then `node tools/test.mjs` with TypeScript installed as described in the [build guide](build.md). These tests cover successful and rejected authentication, failed ownership checks, profile mismatches, account changes, stale session proofs and old client credentials. The [archive check](../tools/check-package.py) examines the actual HAP and rejects prior application IDs and retired authentication paths. A build or successful device-code request does not establish live access to Minecraft Services.
 
 ## 中文说明
 
-星渡使用同一维护者个人目录中的微软注册，授权页显示 **AMCL Launcher**。该 ID 此前的白名单申请未通过，星渡尚不能完成真实游戏登录。只在你主动发起登录时使用微软网站上的设备授权，不要把登录码发给他人。每次新游戏都要联网核实 Java 版游戏资格和对应的玩家档案。没有资格、许可无法确认或玩家身份发生变化时，单人和多人游戏都会被阻止。
+斧头启动器由星渡更名而来，源自 AMCL 的公开微软登录版。早期预览引用过维护者的 AMCL 注册，其申请未获批准。本版使用斧头启动器独立注册的公共客户端，微软授权页应显示 **Axe Launcher**。不接受旧注册的凭据，也不会切换到其他应用 ID。
+
+只有你主动发起登录后，才在微软官网输入本次设备码。每次新游戏都要联网确认 Java 版游戏资格和同一账号的玩家档案，单人和多人游戏遵循相同的规则。身份改变、游戏资格无法确认或网络验证失败都会阻止启动。斧头启动器尚未获得游戏服务访问许可，源码预览不代表已能在线游玩。

@@ -1,4 +1,4 @@
-// 星渡专属回归，运行真实生产方法。所有远端访问均由受控的内存边界代替。
+// 斧头启动器专属回归，运行真实生产方法。所有远端访问均由受控的内存边界代替。
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';
@@ -10,9 +10,9 @@ const loadClient=(value)=>environment({sourceOverrides:{[constantFile]: s=>s.rep
 const mockNetwork={'@kit.NetworkKit':{},'@kit.CryptoArchitectureKit':{}};
 
 test('独立身份和微软同意页名称保持真实，非法注册在联网前终止',async()=>{
-  assert.equal(release.APP_FULL_NAME,'Xingdu Launcher');
-  assert.equal(release.MSA_DISPLAY_NAME,'AMCL Launcher');
-  assert.equal(release.APP_REPO_URL,'https://github.com/LZZLHY/xingdu-launcher');
+  assert.equal(release.APP_FULL_NAME,'Axe Launcher');
+  assert.equal(release.MSA_DISPLAY_NAME,'Axe Launcher');
+  assert.equal(release.APP_REPO_URL,'https://github.com/LZZLHY/axe-launcher');
   assert.equal(release.hasMicrosoftClient(),true);
   for(const value of ['', 'invalid', '00000000-0000-0000-0000-000000000000', release.MSA_CLIENT_ID+' ']) {
     const config=loadClient(value);
@@ -94,14 +94,14 @@ test('纹理只用官方 HTTPS 路径，拒绝第三方或本地披风地址',as
   assert.deepEqual(calls,[good]);
 });
 
-test('星渡手机与平板数据目录隔离，旧目录不会被接管',()=>{
+test('斧头启动器手机与平板数据目录隔离，旧目录不会被接管',()=>{
   let tablet=false;
   const root='/storage/Users/currentUser/Download';
   const env=environment({globals:{canIUse:()=>tablet},imports:{'./PreferenceManager':{},'./SystemNativeBridge':{},
     '@kit.CoreFileKit':{Environment:{getUserDownloadDir:()=>root}}}});
   const {GameStorage:storage}=env.load('feature_system/src/main/ets/GameStorage.ets');
-  const own=root+'/com.lzzlhy.xingdu.launcher';
-  for(const path of [root+'/AMCL',root+'/com.amcl.launcher',root+'/other',root+'/../com.lzzlhy.xingdu.launcher','']) {
+  const own=root+'/com.lzzlhy.axe.launcher';
+  for(const path of [root+'/AMCL',root+'/com.amcl.launcher',root+'/com.lzzlhy.xingdu.launcher',root+'/other',root+'/../com.lzzlhy.axe.launcher','']) {
     storage.setPhoneExternalDir(path);
     assert.equal(storage.externalMcDir(),'');
   }
@@ -138,7 +138,7 @@ function localResources(read,imports={}) {
     globals:{AppStorage:{get:()=>({resourceManager:{getRawFileContent:read}})}},
     imports:{'@kit.ArkTS':{util:{TextDecoder:{create:()=>({decodeToString:b=>new TextDecoder().decode(b)})}}},...imports}});
 }
-test('版本记录从真实随包资源读取，与星渡身份一致，损坏或不支持的内容不冒充成功',async()=>{
+test('版本记录从真实随包资源读取，与斧头启动器身份一致，损坏或不支持的内容不冒充成功',async()=>{
   const file='update/src/main/ets/ChangelogService.ets';
   const hits=[];
   const {ChangelogService:C,parseChangelog}=localResources(async name=>{
@@ -148,7 +148,7 @@ test('版本记录从真实随包资源读取，与星渡身份一致，损坏�
   const data=await C.load();
   assert.equal(data.source,'bundled');
   assert.equal(data.releases[0].versionName,release.APP_VERSION);
-  assert.ok(data.releases[0].entries.some(e=>e.text.includes('未取得')));
+  assert.ok(data.releases[0].entries.some(e=>e.text.includes('尚未取得 Minecraft 服务访问许可')));
   assert.equal(await C.load(),data);
   assert.deepEqual(hits,['changelog.json']);
   assert.equal(parseChangelog('not json','bundled'),null);
@@ -170,4 +170,24 @@ test('模组译名仅使用随包资源，并发加载共享同一份读取结�
   assert.equal(first.modpack.ranks,false);
   assert.equal(await loadModTranslationStores(),first);
   assert.deepEqual(hits,['moddata-amcl.txt','modpackdata-amcl.txt']);
+});
+
+test('设备授权只发送本项目的客户端标识和所需范围，拒绝其他验证网址',async()=>{
+  const requests=[];
+  const {MicrosoftOAuth}=environment({commons:release,imports:mockNetwork}).load(microsoft+'microsoft/MicrosoftOAuth.ets');
+  const oauth=new MicrosoftOAuth({postForm:async(url,body)=>{
+    requests.push([url,new URLSearchParams(body)]);
+    return {statusCode:200,body:JSON.stringify({user_code:'FICT-TEST',device_code:'fixture-only',
+      verification_uri:'https://not-microsoft.invalid/devicelogin',interval:5,expires_in:900})};
+  }});
+  let displayed=false;
+  await assert.rejects(oauth.authorizeDevice(()=>{displayed=true},()=>true,async()=>{}));
+  assert.equal(displayed,false);
+  assert.equal(requests.length,1);
+  const [url,params]=requests[0];
+  assert.equal(url,'https://login.microsoftonline.com/consumers/oauth2/v2.0/devicecode');
+  assert.equal(params.get('client_id'),'f6bcb18b-a417-4676-8eac-cf4d513ad5f3');
+  assert.equal(params.get('scope'),'XboxLive.signin offline_access');
+  assert.deepEqual([...params.keys()].sort(),['client_id','scope']);
+  assert.equal(release.MSA_DISPLAY_NAME,release.APP_FULL_NAME);
 });

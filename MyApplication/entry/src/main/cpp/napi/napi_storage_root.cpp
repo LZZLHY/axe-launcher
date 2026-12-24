@@ -1,4 +1,4 @@
-// 星渡在所有进程启动前固定应用私有文件根。失败会阻止依赖该根的文件操作。
+// 斧头启动器在所有进程启动前固定应用私有文件根。失败会阻止依赖该根的文件操作。
 #include "napi_storage_root.h"
 #include "../jvm/update_install_lease.h"
 #include <string>

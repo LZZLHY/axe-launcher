@@ -187,7 +187,7 @@ export struct MessageCenterContent {
       Column({space:16}){
         if(ProductBuildProfile.storeChannel){
           SettingsGroup({title:'联网服务',theme:this.theme,content:():void=>{
-            this.ReminderRow_('storeService','接收官方公告与更新要求','允许连接 星渡 官网检查消息，升级仅通过应用市场。',this.options_.storeService)
+            this.ReminderRow_('storeService','项目消息','这个源码版本不接收远程消息，也不自动安装更新。',this.options_.storeService)
           }})
         }
         SettingsGroup({title:'接收内容',theme:this.theme,content:():void=>{

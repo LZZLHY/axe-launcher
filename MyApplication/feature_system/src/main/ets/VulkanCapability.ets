@@ -151,7 +151,7 @@ interface VulkanPreviewCheck {
 }
 
 /** 始终展示的操作提示；这是自动模式的默认策略，已有用户显式选择仍被尊重。 */
-const VULKAN_DEFAULT_NOTICE: string = '26.4 起，自动模式默认优先使用 Vulkan。需要更换，请自行在 星渡「设置 → 图形后端」中选择；Vulkan 不可用时会采用 OpenGL 及其翻译层。';
+const VULKAN_DEFAULT_NOTICE: string = '26.4 起，自动模式默认优先使用 Vulkan。需要更换，请自行在 斧头启动器「设置 → 图形后端」中选择；Vulkan 不可用时会采用 OpenGL 及其翻译层。';
 
 /**
  * 将查询结果转换为下载页文案。只有已审计的参考客户端可使用确定的设备检查标题；

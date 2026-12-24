@@ -16,7 +16,7 @@ export function primaryLabel(rule:MessageRule,en:boolean):string {
   const cn:Record<string,string>={'close':'我知道了','github':'前往 GitHub','changelog':'查看更新日志','update':'检查更新',
     'feedback':'前往反馈','sponsor':'支持作者','docs':'阅读教程','market':'按键市场','settings':'消息设置','copy':'复制文字'};
   const english:Record<string,string>={'close':'Got it','github':'Open GitHub','changelog':'Release notes','update':'Check for updates',
-    'feedback':'Send feedback','sponsor':'Support Xingdu','docs':'Read guide','market':'Controls','settings':'Message settings','copy':'Copy'};
+    'feedback':'Send feedback','sponsor':'Support Axe','docs':'Read guide','market':'Controls','settings':'Message settings','copy':'Copy'};
   return (en?english:cn)[rule.action] ?? '关闭';
 }
 /** 这里只解析编译期确定的目的地。消息列表和首页都复用本函数，不接收外部 URL、Want 或参数。 */
@@ -95,10 +95,10 @@ export struct AnnouncementCard {
   private important():boolean { return this.upgrade!==null||this.item.theme==='warning'; }
   private required():boolean { return this.upgrade?.required(Date.now())===true; }
   private caption():string{
-    if(this.upgrade!==null)return this.required()?(this.en?'Update required':'启动游戏前需要更新'):(this.en?'星渡 update':'星渡 更新提醒');
+    if(this.upgrade!==null)return this.required()?(this.en?'Update required':'启动游戏前需要更新'):(this.en?'斧头启动器 update':'斧头启动器 更新提醒');
     if(this.item.theme==='star')return '★   GitHub';
-    if(this.item.theme==='festival')return '✦   星渡   ✦';
-    return this.en?'From Xingdu':'来自 星渡';
+    if(this.item.theme==='festival')return '✦   斧头启动器   ✦';
+    return this.en?'From Axe':'来自 斧头启动器';
   }
   private secondary():string{
     if(this.upgrade!==null&&this.required())return this.en?'Not playing now':'暂不启动游戏';

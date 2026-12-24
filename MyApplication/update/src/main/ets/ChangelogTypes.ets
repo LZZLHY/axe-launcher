@@ -1,4 +1,4 @@
-/** 星渡随包变更分类。未识别的类别归入注意事项，保留原文。 */
+/** 斧头启动器随包变更分类。未识别的类别归入注意事项，保留原文。 */
 /** 分类 key。顺序即展示顺序（头条最前、注意最后）。 */
 export const NOTE_TYPE_ORDER: string[] = ['highlight', 'added', 'improved', 'refactored', 'fixed', 'notice'];
 

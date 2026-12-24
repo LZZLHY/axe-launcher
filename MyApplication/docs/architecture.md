@@ -1,6 +1,6 @@
-# 星渡运行路径
+# 斧头启动器运行路径
 
-[应用配置](../AppScope/app.json5)定义独立的 `com.lzzlhy.xingdu.launcher` 身份。[模块配置](../entry/src/main/module.json5)中只有启动器入口对外开放。游戏窗口由内部 GameAbility 管理。
+[应用配置](../AppScope/app.json5)定义独立的 `com.lzzlhy.axe.launcher` 身份。[模块配置](../entry/src/main/module.json5)中只有启动器入口对外开放。游戏窗口由内部 GameAbility 管理。
 
 ## 从登录到游戏进程
 
@@ -14,4 +14,4 @@
 - [下载管理](../feature_core/src/main/ets/download/McDownloader.ets)和[源选择](../feature_core/src/main/ets/download/SourceProber.ets)处理游戏版本、资源与库。游戏本体不随源码或 HAP 分发。
 - [运行时管理](../launch/src/main/ets/JdkManager.ets)与版本安装分离。[图形选择](../launch/src/main/ets/GraphicsProfileResolver.ets)按设备和游戏事实确定后端。
 - [模组管理](../mods/)和[手柄与触控](../gamecontrol/)各自维护配置。第三方内容会在游戏进程中运行，安装前应核实来源。
-- 上游的 Java 包名、库名、构建变量和数据格式中保留部分 `AMCL` 标识。应用的包名、账号存储和用户可见品牌采用星渡自己的标识。微软同意页展示当前登记的应用名称。
+- 上游的 Java 包名、库名、构建变量和数据格式中保留部分 `AMCL` 标识。应用的包名、账号存储和用户可见品牌采用斧头启动器自己的标识。微软同意页展示当前登记的应用名称。

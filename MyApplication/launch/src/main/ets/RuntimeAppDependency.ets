@@ -133,8 +133,8 @@ export class RuntimeAppDependency {
     if(protocol>=2)return;
     const body=raw(context);if(body===undefined)return;
     const version=(JSON.parse(body) as RuntimeAppIntentRecord).schemaVersion;
-    if(version===1)throw new Error('目标旧版星渡可能重新启用无绑定的旧JDK许可，请先在运行时页明确保留归档并放弃原选择');
-    const record=read(context);if(record?.phase==='active')throw new Error('目标旧版星渡不支持当前JDK续作许可，请先在运行时页明确完成或放弃原选择');
+    if(version===1)throw new Error('目标旧版斧头启动器可能重新启用无绑定的旧JDK许可，请先在运行时页明确保留归档并放弃原选择');
+    const record=read(context);if(record?.phase==='active')throw new Error('目标旧版斧头启动器不支持当前JDK续作许可，请先在运行时页明确完成或放弃原选择');
   }
   /**
    * 仅原Executor持EX/fence的安装准备可调用。旧reader不识别schema2墓碑，故完成/明确放弃
@@ -165,7 +165,7 @@ export class RuntimeAppDependency {
     const owner=lock(context);try{
       const record=read(context);if(record===null||record.phase!=='active'||record.completion!==undefined)return null;
       const body=raw(context);if(body===undefined)return null;
-      return {body:body,message:'原JDK选择仍等待绑定的星渡更新完成。若要放弃此续作或返回不支持新账本的旧版，可保留原记录并明确结束旧许可。'};
+      return {body:body,message:'原JDK选择仍等待绑定的斧头启动器更新完成。若要放弃此续作或返回不支持新账本的旧版，可保留原记录并明确结束旧许可。'};
     }finally{release(owner);}
   }
   /** 用户确认后先完整归档原字节再原子发布无权限tombstone；晚确认不能归档后来新选择。 */
@@ -259,10 +259,10 @@ export class RuntimeAppDependency {
   /** 非破坏读取；交付中/失败的跨重入状态需要明确重试，不能复活用户已取消的任务。 */
   static takeIfCompatible(context: Context,repository: RuntimeCatalogRepository,channel: string): RuntimeAppIntentResult {
     const record=read(context);if(record===null||record.phase==='complete'||record.phase==='archived-legacy'||record.phase==='archived')return result('none',record,'');
-    if(record.completion===undefined)return result('waiting',record,'先完成绑定的星渡更新验证，再继续JDK');
+    if(record.completion===undefined)return result('waiting',record,'先完成绑定的斧头启动器更新验证，再继续JDK');
     if(record.channel!==channel||Date.now()<record.createdAt||Date.now()-record.createdAt>86400000)return result('changed',record,'原JDK选择已过期或通道改变，请重新选择');
     const items=record.intents.filter((item: RuntimeAppDelivery): boolean=>item.state!=='done'&&item.state!=='cancelled');
-    if(items.some((item: RuntimeAppDelivery): boolean=>runtimeHostProtocols().indexOf(item.requiredHostProtocol)<0))return result('requires-app',record,'当前星渡仍缺少原选择所需的宿主能力');
+    if(items.some((item: RuntimeAppDelivery): boolean=>runtimeHostProtocols().indexOf(item.requiredHostProtocol)<0))return result('requires-app',record,'当前斧头启动器仍缺少原选择所需的宿主能力');
     if(repository.recommendationUnavailableReason()!=='')return result('waiting',record,'请重新检查可信JDK目录');
     if(items.some((item: RuntimeAppDelivery): boolean=>!qualified(repository,item)))return result('changed',record,'原JDK目标已改变或撤回，请重新选择');
     const pending=items.filter((item: RuntimeAppDelivery): boolean=>item.state==='pending');

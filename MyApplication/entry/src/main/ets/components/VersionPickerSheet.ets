@@ -6,7 +6,7 @@
  * VersionPickerSheet.ets — 模组安装"目标版本"选择 Sheet
  *
  * 用途：模组 / 资源包 / 光影下载时，选择要把资源装进哪个**已安装**的 MC 版本。
- *   - 顶部左右两个页签：沙箱(应用内) / 外部(Download/com.lzzlhy.xingdu.launcher)
+ *   - 顶部左右两个页签：沙箱(应用内) / 外部(Download/com.lzzlhy.axe.launcher)
  *   - 每个页签下列出该存储根 `versions/` 里**真实存在**的版本号（由调用方扫描后传入）
  *   - 点击某版本 → onPick(location, versionId)，由调用方落位安装目录
  *
@@ -189,7 +189,7 @@ export struct VersionPickerSheet {
         .alignItems(VerticalAlign.Center)
         .borderRadius(12)
         .backgroundColor(this.tabIdx_ === 0 ? this.theme.actionPrimary : this.theme.bgInput)
-        .accessibilityText('沙箱，应用内私有目录，卸载 星渡 会一并删除')
+        .accessibilityText('沙箱，应用内私有目录，卸载 斧头启动器 会一并删除')
         .onClick(() => { if (this.tabIdx_ !== 0) this.tabIdx_ = 0 })
 
         // —— 外部 ——
@@ -221,7 +221,7 @@ export struct VersionPickerSheet {
         .borderRadius(12)
         .opacity(this.externalAvailable ? 1 : 0.5)
         .backgroundColor(this.tabIdx_ === 1 ? this.theme.actionPrimary : this.theme.bgInput)
-        .accessibilityText(this.externalAvailable ? '外部，保存在下载目录，卸载 星渡 不会丢失' : '外部存储不可用')
+        .accessibilityText(this.externalAvailable ? '外部，保存在下载目录，卸载 斧头启动器 不会丢失' : '外部存储不可用')
         .onClick(() => {
           if (!this.externalAvailable) return;
           if (this.tabIdx_ !== 1) this.tabIdx_ = 1;
